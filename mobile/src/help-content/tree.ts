@@ -25,6 +25,7 @@ export const HELP_TREE: HelpTreeNode[] = [
       { id: "leaf-cover-artwork", title: "Add cover artwork", topicId: "cover-artwork" },
       { id: "leaf-plans", title: "Plans & billing", topicId: "plans" },
       { id: "leaf-free-tier-limits", title: "Free-plan limits & your counter", topicId: "free-tier-limits" },
+      { id: "leaf-work-with-us", title: "Paid services — work with us", topicId: "work-with-us" },
       { id: "leaf-appearance", title: "Appearance & themes", topicId: "appearance" },
       { id: "leaf-author-display-name", title: "Your publisher name on Author Commons", topicId: "author-display-name" },
       { id: "leaf-author-commons", title: "Sharing finished books on Author Commons", topicId: "author-commons" },
