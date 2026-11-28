@@ -10,7 +10,7 @@ import { radius, spacing, typography, type Palette } from "@/constants/theme";
 const STATS: Array<[string, string]> = [
   ["Weeks, not months", "one focused sprint"],
   ["Eleven formats", "from one approved source"],
-  ["Named-expert sign-off", "recorded on each version"],
+  ["Your sign-off on every version", "nothing publishes without it"],
 ];
 
 export function Hero(): React.JSX.Element {
@@ -21,9 +21,13 @@ export function Hero(): React.JSX.Element {
       <Text style={s.h1}>
         Turn expertise into <AccentText>trusted knowledge.</AccentText>
       </Text>
+      <Text style={s.audience}>
+        For authors, educators, and publishers who want a clear goal, a framework, and a
+        trustworthy final version.
+      </Text>
       <Text style={s.sub}>
-        Your expertise, drafted from your own material, checked by you, and traceable to its
-        source.
+        You set the goal, shape the content, and approve every version. Mentible helps you draft
+        and check it against your own sources.
       </Text>
       <View style={s.ctas}>
         <Pressable
@@ -65,6 +69,12 @@ const make = (t: Palette) => ({
     lineHeight: (typography.sizeXxl + 8) * 1.15,
     color: t.text,
     ...Platform.select({ web: { letterSpacing: -0.02 * 16 }, default: {} }),
+  },
+  audience: {
+    color: t.primary,
+    fontWeight: "600" as const,
+    fontSize: typography.sizeSm,
+    maxWidth: 640,
   },
   sub: {
     fontSize: typography.sizeMd,

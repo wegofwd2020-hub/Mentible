@@ -129,7 +129,7 @@ echo "  built $BUILT files from main@$MAIN_SHA"
 # page (mambakkam.net/mentible). Idempotent: skips if a build ever ships its own.
 SITE_URL="https://${VHOST}${BASEURL}"
 cp -f "$WT/mobile/public/og-image.jpg" "$WT/mobile/dist/og-image.jpg" 2>/dev/null || true
-OG_DESC="Expert-validated books, guides, and social content — drafted by AI from your own sources, every claim cited back to one, then reviewed and signed off by a named expert."
+OG_DESC="For authors, educators, and experts: you set the goal, shape the content, and approve every version. Books, guides, and social content drafted only from your own sources, every claim traced back to one, with nothing published without your sign-off."
 python3 - "$WT/mobile/dist/index.html" "$SITE_URL" "$OG_DESC" <<'PYOG'
 import sys, html
 path, site, desc = sys.argv[1], sys.argv[2], sys.argv[3]
