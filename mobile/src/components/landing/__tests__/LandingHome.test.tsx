@@ -9,8 +9,10 @@ test("hero shows headline, accent word, and honest subhead", () => {
   const { getByText, queryByText } = render(<LandingHome />);
   expect(getByText(/Turn expertise into/i)).toBeTruthy();
   expect(getByText(/trusted knowledge/i)).toBeTruthy();
-  expect(getByText(/traceable to its source/i)).toBeTruthy();
+  expect(getByText(/approve every version/i)).toBeTruthy();
+  expect(getByText(/For authors, educators, and publishers/i)).toBeTruthy();
   expect(getByText("Eleven formats")).toBeTruthy();
+  expect(getByText("Your sign-off on every version")).toBeTruthy();
   // honesty guardrails: no fabricated proof strings
   expect(queryByText(/review time/i)).toBeNull();
   expect(queryByText(/YouTube/i)).toBeNull();

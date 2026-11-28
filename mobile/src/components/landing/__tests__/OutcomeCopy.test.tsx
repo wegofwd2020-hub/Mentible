@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react-native";
-import { Phases, PHASES, PHASES_HEADING } from "@/components/landing/Phases";
+import { Phases, PHASES, PHASES_HEADING, StaysYours } from "@/components/landing/Phases";
 import { FORMATS } from "@/components/landing/Formats";
 
 // Mock data: the copy constants are the fixture. Tests pin the approved outcome copy
@@ -26,6 +26,13 @@ test("illustrative example block is removed", () => {
 
 test("'Eleven formats' stat matches the Formats list (claim verification)", () => {
   expect(FORMATS).toHaveLength(11);
+});
+
+test("'What stays yours' renders the author-control statements", () => {
+  const { getByText } = render(<StaysYours />);
+  expect(getByText("What stays yours")).toBeTruthy();
+  expect(getByText(/AI drafts are optional/)).toBeTruthy();
+  expect(getByText(/Nothing is published or shared without your sign-off/)).toBeTruthy();
 });
 
 test("step 02 describes the grounding check that the backend implements", () => {

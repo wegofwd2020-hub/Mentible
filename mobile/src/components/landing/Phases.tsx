@@ -26,13 +26,13 @@ export const PHASES: Phase[] = [
   {
     num: "02",
     name: "Create",
-    body: "The AI writes an outline and a first draft using only those sources. Each section names its source, and a grounding check flags any sentence the sources do not support.",
-    youGet: "a first draft in days, not a blank page, with nothing to check against the sources by hand.",
+    body: "You choose what to draft. The AI proposes an outline and draft text using only your sources, and you can edit or rewrite any part. Each section names its source, and a grounding check flags any sentence the sources do not support.",
+    youGet: "a structure and source-linked draft to build on, so your time goes into the writing that matters.",
   },
   {
     num: "03",
     name: "Validate",
-    body: "Your named expert reviews each version, comments, and approves or withdraws it.",
+    body: "You, or the expert you invite, review each version, comment, and approve or withdraw it. Nothing publishes without that sign-off.",
     youGet: "a sign-off on record, so readers and reviewers can see who stood behind the content.",
   },
   {
@@ -42,6 +42,39 @@ export const PHASES: Phase[] = [
     youGet: "one approved source, eleven formats.",
   },
 ];
+
+/** "What stays yours" — plain statements of author control. Each must match product behaviour. */
+export const STAYS_YOURS: Array<{ title: string; body: string }> = [
+  {
+    title: "Your voice.",
+    body: "You can write or rewrite any passage yourself. AI drafts are optional.",
+  },
+  {
+    title: "Your creative decisions.",
+    body: "You choose the goal, the structure, and what goes into the book.",
+  },
+  {
+    title: "Your approval.",
+    body: "Nothing is published or shared without your sign-off.",
+  },
+];
+
+export function StaysYours(): React.JSX.Element {
+  const s = useThemedStyles(make);
+  return (
+    <View style={s.section}>
+      <Label>What stays yours</Label>
+      <View style={s.grid}>
+        {STAYS_YOURS.map((item) => (
+          <Card key={item.title} style={s.card}>
+            <Text style={s.name}>{item.title}</Text>
+            <Text style={s.body}>{item.body}</Text>
+          </Card>
+        ))}
+      </View>
+    </View>
+  );
+}
 
 export function Phases(): React.JSX.Element {
   const s = useThemedStyles(make);

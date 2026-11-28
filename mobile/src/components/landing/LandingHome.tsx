@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Hero } from "./Hero";
 import { ExampleVideo } from "./ExampleVideo";
-import { Phases } from "./Phases";
+import { Phases, StaysYours } from "./Phases";
 import { Formats } from "./Formats";
 import { PilotCTA } from "./PilotCTA";
 import { LandingFooter } from "./LandingFooter";
@@ -60,6 +60,7 @@ export function LandingHome(): React.JSX.Element {
             </>
           )}
           <Phases />
+          <StaysYours />
           <Formats />
           <PilotCTA />
           <LandingFooter />
