@@ -176,7 +176,7 @@ function AuthorCommonsInner() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle}>{item.title}</Text>
-                <Text style={styles.rowMeta}>{item.author_name}</Text>
+                <Text style={styles.rowMeta}>{item.account_name}</Text>
                 <Text style={styles.rowMeta}>{item.formats.map((f) => f.toUpperCase()).join(" · ")}</Text>
               </View>
               <Text style={styles.chevron}>›</Text>
