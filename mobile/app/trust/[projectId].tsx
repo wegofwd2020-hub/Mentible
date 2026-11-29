@@ -566,6 +566,7 @@ function StructurePanel({
   suggestGen,
   suggestElapsedMs,
   sourceLabel,
+  sourceOptions,
   inputsEmpty,
   atGenerationCap,
 }: {
@@ -578,6 +579,8 @@ function StructurePanel({
   suggestGen: { startedAt: number; phase: "queued" | "running" } | null;
   suggestElapsedMs: number;
   sourceLabel: (id: string) => string;
+  // Owner's sources to link per topic (one-time step for imported topics).
+  sourceOptions: { id: string; label: string }[];
   inputsEmpty: boolean;
   // Free-plan generation cap (T4) — UX only, fails open when the plan is
   // unknown (see atGenerationCap's derivation in TrustProjectDetailInner).
@@ -608,7 +611,20 @@ function StructurePanel({
           {!inputsEmpty && atGenerationCap ? (
             <Text style={styles.emptyText}>Free limit reached — upgrade to Pro</Text>
           ) : null}
-          <TopicTreeEditor toc={toc} onChange={onChangeToc} sourceLabel={sourceLabel} />
+          {(() => {
+            const unlinked = toc.subjects.flatMap((sub) => sub.units).filter((u) => !(u.source_ids && u.source_ids.length)).length;
+            return unlinked > 0 ? (
+              <Text style={styles.emptyText}>
+                {unlinked} topic{unlinked === 1 ? "" : "s"} with no sources. Link at least one to each before Regenerate.
+              </Text>
+            ) : null;
+          })()}
+          <TopicTreeEditor
+            toc={toc}
+            onChange={onChangeToc}
+            sourceLabel={sourceLabel}
+            sourceOptions={sourceOptions}
+          />
         </>
       ) : (
         // No onChange path to saveToc for a reviewer — edits made in this
@@ -2379,6 +2395,10 @@ function TrustProjectDetailInner() {
             suggestGen={suggestGen}
             suggestElapsedMs={suggestElapsedMs}
             sourceLabel={sourceLabel}
+            sourceOptions={inputs.map((inp) => ({
+              id: inp.id,
+              label: `${sourceLabel(inp.id)}${inp.title ? ` ${inp.title}` : ""}`.slice(0, 40),
+            }))}
             inputsEmpty={inputs.length === 0}
             atGenerationCap={atGenerationCap}
           />
