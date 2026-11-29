@@ -24,7 +24,7 @@ function slug(title: string): string {
 // "Check out" a Library book in a chosen format. EPUB3 is the artifact already
 // saved in the Library (instant download); PDF is compiled on demand by the
 // backend (slower — minutes for a big book).
-export function CheckoutButton({ book }: { book: Book }) {
+export function CheckoutButton({ book, onDone }: { book: Book; onDone?: () => void }) {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -45,6 +45,8 @@ export function CheckoutButton({ book }: { book: Book }) {
         // artifact) — render the badge so the finished book carries its checks.
         trust,
       });
+      // Let the host refresh export status (drives the Publish gate in Library).
+      onDone?.();
     } catch (err) {
       setState({ kind: "error", msg: messageFor(err) });
     }

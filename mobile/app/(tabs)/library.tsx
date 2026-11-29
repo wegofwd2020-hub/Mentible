@@ -448,6 +448,9 @@ function EpubLibrary() {
         published={selected ? published[selected.id] : undefined}
         reviewCount={selected ? counts[selected.id] : undefined}
         publishBookId={selected && !selected.id.startsWith("imported-") ? selected.id : undefined}
+        onExported={() => {
+          getAllExportStatus().then(setExportStatus);
+        }}
         onRead={() => {
           const item = selected;
           closeMeta();

@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ExportStatusPills } from "@/components/ExportStatusPills";
 import { BookCover } from "@/components/BookCover";
 import { PublishButton } from "@/components/PublishButton";
+import { CheckoutButton } from "@/components/CheckoutButton";
 import type { BookExportStatus } from "@/storage/exportStatus";
 import type { PublishedFormats } from "@/lib/trackedExport";
 
@@ -153,6 +154,9 @@ export interface BookMetadataModalProps {
   // Only for books this device published: takes it out of Author Commons.
   onHide?: () => void;
   onDelete?: () => void;
+  // Called after an EPUB/PDF export from this sheet, so the host refreshes
+  // export status (the Publish gate reads it).
+  onExported?: () => void;
   onClose: () => void;
 }
 
@@ -166,6 +170,7 @@ export function BookMetadataModal({
   reviewCount,
   coverUri,
   publishBookId,
+  onExported,
   onRead,
   onMove,
   onManage,
@@ -216,6 +221,11 @@ export function BookMetadataModal({
           </ScrollView>
         )}
         <View style={styles.footer}>
+          {publishBookId && book ? (
+            // EPUB/PDF exports sit beside Publish: Publish is gated on an
+            // export, and these are where the export happens.
+            <CheckoutButton book={book} onDone={onExported} />
+          ) : null}
           {publishBookId ? (
             <PublishButton
               bookId={publishBookId}

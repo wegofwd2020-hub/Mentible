@@ -1236,8 +1236,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         kind: "steps",
         steps: [
-          "Export your book as an EPUB or PDF.",
-          "Open the Library and find the book.",
+          "Open the Library and tap the book.",
+          "Under Check out, tap EPUB3 or PDF. Publish stays off until one of them has run.",
           "Tap Publish to Author Commons (EPUB + PDF). The book then appears on Author Commons.",
         ],
       },
