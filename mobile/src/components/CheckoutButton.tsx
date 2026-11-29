@@ -231,8 +231,10 @@ function messageFor(err: unknown): string {
 
 const makeStyles = (c: Palette) => ({
   root: { gap: spacing.xs, marginTop: spacing.lg },
-  row: { flexDirection: "row" as const, gap: spacing.sm },
-  btn: { flex: 1 },
+  // Wrap, don't squeeze: five labels (incl. "EPUB 2 (max compatibility)") don't
+  // fit one row in the Library sheet, so they flow onto a second line instead.
+  row: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: spacing.sm },
+  btn: { flexGrow: 1, flexBasis: "auto" as const, minWidth: 96 },
   statusRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: spacing.sm, marginTop: spacing.xs },
   statusText: { color: c.textSecondary, fontSize: typography.sizeSm },
   doneBlock: { gap: spacing.sm, marginTop: spacing.xs },
