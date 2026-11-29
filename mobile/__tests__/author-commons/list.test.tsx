@@ -40,7 +40,9 @@ it("renders a row per live item", async () => {
   render(<AuthorCommonsScreen />);
   expect(await screen.findByLabelText("Open book: Alpha")).toBeTruthy();
   expect(screen.getByLabelText("Open book: Beta")).toBeTruthy();
-  expect(screen.getByText("Author a")).toBeTruthy();
+  // Shelf shows the publisher (account_name), not the book author.
+  expect(screen.getAllByText("Acct").length).toBeGreaterThan(0);
+  expect(screen.queryByText("Author a")).toBeNull();
   fireEvent.press(screen.getByLabelText("Open book: Alpha"));
   expect(mockPush).toHaveBeenCalledWith("/author-commons/a");
 });

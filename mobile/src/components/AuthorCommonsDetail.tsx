@@ -90,7 +90,6 @@ export function AuthorCommonsDetail({ bookId }: { bookId: string }) {
         <CommonsCover title={book.title} size="large" coverSvg={book.cover_svg} coverThumb={book.cover_thumb} />
       </View>
       <Text style={styles.title}>{book.title}</Text>
-      <Text style={styles.meta}>{book.author_name}</Text>
       {book.description ? <Text style={styles.desc}>{book.description}</Text> : null}
       <View style={styles.facts}>
         <Text style={styles.meta}>{`Published by ${book.account_name}`}</Text>
