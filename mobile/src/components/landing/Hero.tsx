@@ -22,27 +22,27 @@ export function Hero(): React.JSX.Element {
         Turn expertise into <AccentText>trusted knowledge.</AccentText>
       </Text>
       <Text style={s.audience}>
-        For authors, educators, and publishers who want a clear goal, a framework, and a
-        trustworthy final version.
+        For authors, educators, and publishers who want a clear goal, a
+        framework, and a trustworthy final version.
       </Text>
       <Text style={s.sub}>
-        You set the goal, shape the content, and approve every version. Mentible helps you draft
-        and check it against your own sources.
+        You set the goal, shape the content, and approve every version. Mentible
+        helps you draft and check it against your own sources.
       </Text>
       <View style={s.ctas}>
         <Pressable
           accessibilityRole="button"
           style={s.ctaPrimary}
-          onPress={() => router.push("/work-with-me")}
+          onPress={() => goToAnchor("how-it-works", router)}
         >
-          <Text style={s.ctaPrimaryText}>Book a 30-minute conversation</Text>
+          <Text style={s.ctaPrimaryText}>See how it works</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
           style={s.ctaGhost}
-          onPress={() => goToAnchor("how-it-works", router)}
+          onPress={() => router.push("/work-with-me")}
         >
-          <Text style={s.ctaGhostText}>See how it works</Text>
+          <Text style={s.ctaGhostText}>Book a 30-minute conversation</Text>
         </Pressable>
       </View>
       <View style={s.stats}>
