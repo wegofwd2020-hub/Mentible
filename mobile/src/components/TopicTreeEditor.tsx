@@ -19,6 +19,11 @@ interface Props {
   // the prerequisites chips below. Omitted on the Studio book-authoring path,
   // where nothing new renders (unchanged behavior).
   sourceLabel?: (id: string) => string;
+  // Owner-only picker: when provided (with onChange), each topic gets toggle
+  // chips for these sources, writing unit.source_ids. Used by the one-time
+  // "link sources" step for topics imported from a Studio book, whose
+  // source_ids point at nothing in the project. Omitted elsewhere.
+  sourceOptions?: { id: string; label: string }[];
 }
 
 // The TOC is plain JSON data, so a structural clone is the simplest safe way to
@@ -69,7 +74,7 @@ function MiniButton({
   );
 }
 
-export function TopicTreeEditor({ toc, onChange, sourceLabel }: Props) {
+export function TopicTreeEditor({ toc, onChange, sourceLabel, sourceOptions }: Props) {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const mutate = useCallback(
@@ -235,6 +240,38 @@ export function TopicTreeEditor({ toc, onChange, sourceLabel }: Props) {
                 </View>
               )}
 
+              {/* Source picker (owner, one-time link step). Toggles unit.source_ids;
+                  Regenerate refuses a topic with none linked. */}
+              {sourceOptions && sourceOptions.length > 0 && (
+                <View style={styles.prereqRow}>
+                  <Text style={styles.prereqLabel}>Link sources:</Text>
+                  {sourceOptions.map((opt) => {
+                    const on = (unit.source_ids ?? []).includes(opt.id);
+                    return (
+                      <Pressable
+                        key={opt.id}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: on }}
+                        accessibilityLabel={`Link ${opt.label} to topic ${si + 1}.${ui + 1}`}
+                        onPress={() =>
+                          mutate((d) => {
+                            const u = d.subjects[si].units[ui];
+                            const cur = u.source_ids ?? [];
+                            u.source_ids = on ? cur.filter((x) => x !== opt.id) : [...cur, opt.id];
+                          })
+                        }
+                        style={[styles.sourceChip, on && styles.sourceChipOn]}
+                      >
+                        <Text style={[styles.sourceChipText, on && styles.sourceChipTextOn]}>{opt.label}</Text>
+                      </Pressable>
+                    );
+                  })}
+                  {!(unit.source_ids && unit.source_ids.length > 0) && (
+                    <Text style={styles.sourceMissing}>No source linked yet</Text>
+                  )}
+                </View>
+              )}
+
               <Pressable
                 style={styles.addInline}
                 accessibilityRole="button"
@@ -349,6 +386,17 @@ const makeStyles = (c: Palette) => ({
     marginTop: spacing.xs,
   },
   prereqLabel: { color: c.textMuted, fontSize: typography.sizeXs },
+  sourceChip: {
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: c.border,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+  },
+  sourceChipOn: { backgroundColor: c.primary, borderColor: c.primary },
+  sourceChipText: { color: c.textSecondary, fontSize: typography.sizeXs },
+  sourceChipTextOn: { color: c.primaryText, fontWeight: "700" as const },
+  sourceMissing: { color: c.error, fontSize: typography.sizeXs },
   prereqChip: {
     color: c.textSecondary,
     fontSize: typography.sizeXs,

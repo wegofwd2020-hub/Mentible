@@ -1423,6 +1423,10 @@ export const HELP_TOPICS: HelpTopic[] = [
         text: "A Reviewer's Structure tab is read-only: they can see the outline but can't run \"Suggest from sources\" or edit the tree.",
       },
       {
+        kind: "text",
+        text: "Topics brought in from a Studio book arrive without sources. Structure shows how many topics have none, and Regenerate refuses a topic until at least one source is linked. Under each topic, tap the source chips (S1, S2, …) to link the sources it draws on. Each chip shows the source's label.",
+      },
+      {
         kind: "steps",
         steps: [
           "Add at least one source on the Input tab first.",
