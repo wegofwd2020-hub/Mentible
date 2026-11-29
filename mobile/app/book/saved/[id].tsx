@@ -166,7 +166,7 @@ function SavedBookScreenInner() {
             <GenerateAllNarration book={book} onBookChange={setBook} />
 
             <View style={styles.publishDivider} />
-            <Text style={styles.publishLabel}>Publish</Text>
+            <Text style={styles.publishLabel}>Save &amp; export</Text>
             <SaveToLibraryButton bookId={book.id} />
             <Text style={styles.generateHint}>
               Compiles the generated topics into an EPUB3 and saves it to your

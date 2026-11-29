@@ -41,18 +41,18 @@ function renderModal(exportStatus?: BookExportStatus) {
 describe("Publish lives in the Library window", () => {
   it("library shows Publish only for a book with an exported EPUB or PDF", () => {
     renderModal(undefined);
-    expect(screen.getByText("Export EPUB or PDF first")).toBeTruthy();
+    expect(screen.getByText("Check out EPUB3 or PDF first")).toBeTruthy();
     expect(screen.getByLabelText(LABEL).props.accessibilityState?.disabled).toBe(true);
     screen.unmount();
 
     renderModal({ pdf: { state: "done", compiledAt: "2026-01-01T00:00:00.000Z" } });
-    expect(screen.queryByText("Export EPUB or PDF first")).toBeNull();
+    expect(screen.queryByText("Check out EPUB3 or PDF first")).toBeNull();
     expect(screen.getByLabelText(LABEL).props.accessibilityState?.disabled).toBe(false);
   });
 
   it("a failed or still-generating export does not enable Publish", () => {
     renderModal({ epub: { state: "failed" }, pdf: { state: "generating" } });
-    expect(screen.getByText("Export EPUB or PDF first")).toBeTruthy();
+    expect(screen.getByText("Check out EPUB3 or PDF first")).toBeTruthy();
   });
 
   it("saved-book screen no longer renders PublishButton", async () => {

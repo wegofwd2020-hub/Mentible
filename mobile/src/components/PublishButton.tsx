@@ -68,7 +68,7 @@ export function PublishButton({ bookId, enabled }: { bookId: string; enabled: bo
           accessibilityLabel="Publish book to Author Commons"
           accessibilityState={{ disabled: true }}
         >
-          <Text style={styles.btnText}>Export EPUB or PDF first</Text>
+          <Text style={styles.btnText}>Check out EPUB3 or PDF first</Text>
         </Pressable>
       </View>
     );
