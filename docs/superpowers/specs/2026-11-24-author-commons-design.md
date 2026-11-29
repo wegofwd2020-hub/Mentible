@@ -1,6 +1,6 @@
 # Author Commons — design (draft)
 
-**Status:** Draft, revised with the user's answers 2026-11-24. Not approved. No code until approved.
+**Status:** Shipped (2026-11-29). Built and live on mentible.app. See §12 for what landed and what is still open. Sections 4–7 describe the state on 2026-11-24 and are kept as history.
 **Related:** ADR-027 (publish + Open Library, partly built), ADR-021 (Everyone Library; review gate in D8), ADR-028 (Open Shelves, third-party catalog; unchanged), ADR-016 (content version), ADR-008 (release versions).
 
 ---
@@ -34,7 +34,7 @@ Authors publish a finished book (EPUB and/or PDF) from their Library to a shared
 - A draft or hidden book must never appear in the listing or be downloadable.
 - Nothing here changes Open Shelves, which browses third-party catalogs. ADR-028's rule that we never host third-party files stays intact.
 
-## 4. Current state (verified on main)
+## 4. Current state on 2026-11-24 (history; verified on main then)
 
 - **Publish exists, but only from a saved book screen.** The Publish button lives in `mobile/app/book/saved/[id].tsx`. The route `POST /api/v1/library/{book_id}/publish?format=epub|pdf` takes book.json, runs an async export job, and registers the artifact. Ownership is first-publisher-wins (`published_book_owner`).
 - **Artifacts are stored per (book, format).** One row per format in `published_artifact`; republish replaces it. Files live on disk, with a content hash, size and filename.
@@ -143,7 +143,7 @@ The existing anonymous `GET /api/v1/library/{book_id}/artifacts` stays as it is.
 
 8.1 **Approver / review step.** Resolved for now: self-approval. The book lives in the author's Library, and the author reads it and publishes it to Author Commons. The two kinds of approvers are deferred; the `status` seam leaves room for them. Open follow-up: the takedown and complaint process before public launch (ADR-021 D8).
 
-8.2 **Account name vs author name.** The spec lists both (6.1). Confirm the account name is the login display name, and that the author name is the name on the book. If they are always the same for a user, one field would do.
+8.2 **Account name vs author name.** Resolved 2026-11-29: the publisher name (`account_name`, set in Settings) is shown everywhere on Author Commons (shelf card and listing). The book's author (`author_name`) is still stored and returned by the API but not displayed. See PR #667.
 
 8.3 **Hidden books keep their files.** Resolved by your answer ("hide it, the project should still exist"). Files are kept so a republish is quick. Confirm this is what you meant.
 
@@ -159,7 +159,7 @@ The existing anonymous `GET /api/v1/library/{book_id}/artifacts` stays as it is.
 - **Listing requires sign-in;** the anonymous artifact-metadata route is unchanged.
 - **Tab after Library;** Publish moves into Library.
 
-## 10. Build sequence (after approval; the plan will break these into tasks)
+## 10. Build sequence (as planned on 2026-11-24; all steps shipped, see §12)
 
 1. Rename copy and help topics (no behaviour change).
 2. Move Publish from the saved-book screen into Library, gated on an exported file.
@@ -168,6 +168,28 @@ The existing anonymous `GET /api/v1/library/{book_id}/artifacts` stays as it is.
 5. Hide route, owner-only. Tests: non-owner refused, download returns 404 after hide, republish makes it live again.
 6. Mobile tab: list, search, language filter, detail, download.
 7. Full backend and mobile suites; mutation check on the owner guard and the live-only filter.
+
+## 12. Status (2026-11-29)
+
+| Step | What | Where |
+|---|---|---|
+| 1 | Rename to Author Commons; help topic | Shipped. Leftover "Open Library" in backend docstrings and one API error string |
+| 2 | Publish and Check out in the Library sheet | #665, #666 (wrap), #668 (sheet fix). Verified live |
+| 3 | `author_commons_entry` migrations (0044, 0045); write on publish | Shipped (#648) |
+| 4 | List, detail, mine endpoints | Shipped (#648) |
+| 5 | Hide / recall, owner-only | Shipped (#655). Verified live: recalled book returns "no longer available"; book stays in Library |
+| 6 | Mobile tab: list, search, language filter, detail, download | Shipped. Publisher name on shelf and listing (#667) |
+| 7 | Test suites | Commons suites in `mobile/__tests__/author-commons/` and backend `test_commons_*` |
+
+Also shipped: publish-to-Commons CTA line on the landing page (#664).
+
+**Still open before public launch** (unchanged from §7–§8):
+- Takedown and complaint process (ADR-021 D8).
+- Approver / review step (deferred; `status` seam in place).
+- Trademark check on "Author Commons".
+- "Finished = analyzed" check (§8.4) is manual, not enforced.
+
+**Not tested:** the Download EPUB and Download PDF links on a live listing.
 
 ## 11. Test plan (summary)
 
