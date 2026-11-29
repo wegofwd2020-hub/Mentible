@@ -13,10 +13,16 @@ export function PilotCTA(): React.JSX.Element {
   return (
     <View style={s.section} {...sectionAnchor("pilot")}>
       <Card style={s.card}>
-        <Text style={s.heading}>Publish your first asset in a focused sprint.</Text>
+        <Text style={s.heading}>
+          Publish your first asset in a focused sprint.
+        </Text>
         <Text style={s.body}>
-          A short book or guide plus reusable derivatives, an expert-approval record, and
-          source traceability.
+          A short book or guide plus reusable derivatives, an expert-approval
+          record, and source traceability.
+        </Text>
+        <Text style={s.body}>
+          Already a member? Browse finished books other members have shared in
+          Author Commons.
         </Text>
         <Pressable
           accessibilityRole="button"
