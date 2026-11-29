@@ -220,7 +220,7 @@ export function BookMetadataModal({
             {rows.tags ? <Row styles={styles} label="Tags" value={rows.tags} /> : null}
           </ScrollView>
         )}
-        <View style={styles.footer}>
+        <ScrollView style={styles.footerScroll} contentContainerStyle={styles.footer}>
           {publishBookId && book ? (
             // EPUB/PDF exports sit beside Publish: Publish is gated on an
             // export, and these are where the export happens.
@@ -266,7 +266,7 @@ export function BookMetadataModal({
           <Pressable style={styles.closeBtn} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
             <Text style={styles.closeBtnText}>Close</Text>
           </Pressable>
-        </View>
+                </ScrollView>
       </View>
     </View>
   );
@@ -302,7 +302,10 @@ const makeStyles = (c: Palette) => ({
   },
   title: { fontSize: typography.sizeLg, fontWeight: "700" as const, color: c.text },
   loading: { paddingVertical: spacing.xl, alignItems: "center" as const },
-  rows: { flex: 1 },
+  // Floor: after an export the footer grows; the metadata must never collapse.
+  rows: { flex: 1, minHeight: 120 },
+  // Cap the footer so tall export status can scroll instead of squeezing rows.
+  footerScroll: { flexGrow: 0, maxHeight: "45%" as const },
   rowsContent: { gap: spacing.sm },
   row: {
     flexDirection: "row" as const,
