@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from backend.src.auth.deps import require_user
 from backend.src.auth.principal import Principal
+from backend.src.core.rate_limit import enforce_rate_limit
 from backend.src.library import commons_repo, commons_takedown, takedown_mail
 
 router = APIRouter(tags=["author-commons"])
@@ -137,7 +138,15 @@ async def hide_commons_entry(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="this book was taken down by Mentible",
             )
-        await commons_repo.set_status(conn, book_id=book_id, status="hidden")
+        hidden = await commons_repo.hide_if_not_locked(
+            conn, book_id=book_id, owner_sub=principal.sub
+        )
+        if not hidden:
+            # An operator flagged or removed it between the read above and this write.
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="this book was taken down by Mentible",
+            )
     return {"status": "hidden"}
 
 
@@ -173,6 +182,9 @@ class ReportOut(BaseModel):
     "/api/v1/author-commons/{book_id}/reports",
     status_code=status.HTTP_201_CREATED,
     response_model=ReportOut,
+    # Per-identity limit: stops one account flooding the review queue or auto-flagging
+    # many books. Fail-open on a limiter outage (see core/rate_limit).
+    dependencies=[Depends(enforce_rate_limit)],
 )
 async def report_commons_entry(
     book_id: str,

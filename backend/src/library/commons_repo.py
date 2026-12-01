@@ -115,6 +115,22 @@ async def upsert_publish(
     return _row(r)
 
 
+async def hide_if_not_locked(conn: asyncpg.Connection, *, book_id: str, owner_sub: str) -> bool:
+    """Owner Hide as one conditional write. Returns False if an operator has flagged or
+    removed the listing (so the owner's hide cannot overwrite the lock)."""
+    r = await conn.fetchrow(
+        """
+        UPDATE author_commons_entry
+        SET status = 'hidden', updated_at = now()
+        WHERE book_id = $1 AND owner_sub = $2 AND status NOT IN ('flagged', 'removed')
+        RETURNING book_id
+        """,
+        book_id,
+        owner_sub,
+    )
+    return r is not None
+
+
 async def set_status(conn: asyncpg.Connection, *, book_id: str, status: str) -> None:
     await conn.execute(
         "UPDATE author_commons_entry SET status = $2, updated_at = now() WHERE book_id = $1",
