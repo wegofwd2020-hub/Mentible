@@ -37,6 +37,7 @@ export function PublishButton({ bookId, enabled }: { bookId: string; enabled: bo
         if (job.status === "failed") {
           throw new Error(job.error || `Could not publish the ${fmt.toUpperCase()}.`);
         }
+        if (job.taken_down) throw new Error(TAKEN_DOWN_MESSAGE);
         if (job.listed === false) listed = false;
       }
       setState({ kind: "done", listed });
@@ -97,10 +98,25 @@ export function PublishButton({ bookId, enabled }: { bookId: string; enabled: bo
   );
 }
 
+// Shown when an operator has flagged or removed the book on Author Commons. Retrying
+// cannot help, so the button stops with this message instead of "publish again".
+export const TAKEN_DOWN_MESSAGE =
+  "This book was taken down by Mentible, so it can't be published to Author Commons. Your copy in your Library is not affected.";
+
 function messageFor(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 429) return err.userMessage();
     if (err.status === 401 || err.status === 403) return "Sign in to publish this book.";
+    if (err.status === 409) {
+      // The backend's 409 detail says why (e.g. taken down by Mentible).
+      try {
+        const detail = JSON.parse(err.body)?.detail;
+        if (typeof detail === "string") return detail;
+      } catch {
+        /* fall through */
+      }
+      return "This book can't be published right now.";
+    }
     if (err.status === 422) {
       try {
         const detail = JSON.parse(err.body)?.detail;

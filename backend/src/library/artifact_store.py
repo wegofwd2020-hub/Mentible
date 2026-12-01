@@ -13,6 +13,9 @@ import os
 import re
 
 from backend.config import settings
+from backend.src.core.log_redaction import get_logger
+
+log = get_logger(__name__)
 
 _EXT = {"epub": "epub", "pdf": "pdf"}
 
@@ -53,6 +56,19 @@ def store_artifact(book_id: str, fmt: str, data: bytes) -> str:
         f.write(data)
     os.replace(tmp, path)
     return path
+
+
+def delete_artifacts(paths: list[str]) -> None:
+    """Remove stored artifact files. Best effort: a missing file is fine, and a path
+    outside the store is refused and skipped (never deleted)."""
+    for path in paths:
+        try:
+            _assert_within_store(path)
+            os.remove(path)
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError):
+            log.warning("artifact_delete_failed")
 
 
 def read_artifact(path: str) -> bytes | None:

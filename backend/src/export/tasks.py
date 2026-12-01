@@ -242,6 +242,8 @@ async def run_export(
                 current = await commons_repo.get_entry(conn, publish_book_id)
             if current is not None and commons_takedown.is_locked(current.status):
                 payload["published"] = False
+                payload["listed"] = False
+                payload["taken_down"] = True
                 log.warning("export_publish_skipped_locked", job_id=str(job_id))
             else:
                 path = artifact_store.store_artifact(publish_book_id, fmt, result.data)

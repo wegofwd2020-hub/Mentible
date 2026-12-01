@@ -275,6 +275,7 @@ export interface ExportJobStatus {
   warnings?: number;
   trust?: string; // base64 Content Trust Manifest
   listed?: boolean; // Author Commons publish: false = stored but not listed
+  taken_down?: boolean; // Author Commons: an operator took the listing down; cannot republish
 }
 
 // A diagram-heavy book compiles for minutes on the backend (one headless-Chromium

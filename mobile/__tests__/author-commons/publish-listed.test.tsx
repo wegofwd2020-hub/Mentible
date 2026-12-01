@@ -34,3 +34,14 @@ it("warns when the catalog write failed (listed false)", async () => {
     ).toBeTruthy(),
   );
 });
+
+it("says the book was taken down, instead of a retry hint, when an operator locked it", async () => {
+  (publishBook as jest.Mock).mockResolvedValue({ status: "done", listed: false, taken_down: true });
+  render(<PublishButton bookId="b1" enabled />);
+  fireEvent.press(screen.getByLabelText("Publish book to Author Commons"));
+  await waitFor(() =>
+    expect(screen.getByText(/taken down by Mentible/)).toBeTruthy(),
+  );
+  expect(screen.queryByText(/Please publish again/)).toBeNull();
+  expect(screen.queryByText(/✓ Published/)).toBeNull();
+});
