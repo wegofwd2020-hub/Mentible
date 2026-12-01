@@ -69,7 +69,7 @@ async def count_generations(conn: asyncpg.Connection, account_id: UUID, since: d
 
 async def charge_generation(
     conn: asyncpg.Connection, *, account_id: UUID, route: str, count: int = 1
-) -> None:
+) -> list[int]:
     """Enforce the Free generations cap and record `count` generations, atomically.
 
     `count` > 1 is for fan-out jobs (a whole book = one generation per missing topic). The
@@ -82,6 +82,10 @@ async def charge_generation(
 
     A per-account transaction advisory lock serialises concurrent submits, so two requests
     racing at 19 cannot both pass the check.
+
+    Returns the ids of the rows recorded, so a caller whose work then fails can hand them
+    to `refund_generation`. The charge commits on its own, so it does not roll back with
+    the caller's later failures.
     """
     async with conn.transaction():
         await conn.execute("SELECT pg_advisory_xact_lock(hashtext($1))", str(account_id))
@@ -93,13 +97,26 @@ async def charge_generation(
                     f"Free plan is limited to {settings.free_max_generations} generations "
                     f"per {settings.free_gen_window_days} days — upgrade to Pro."
                 )
-        await conn.execute(
+        rows = await conn.fetch(
             "INSERT INTO generation_event (account_id, route) "
-            "SELECT $1, $2 FROM generate_series(1, $3)",
+            "SELECT $1, $2 FROM generate_series(1, $3) RETURNING id",
             account_id,
             route,
             count,
         )
+    return [row["id"] for row in rows]
+
+
+async def refund_generation(conn: asyncpg.Connection, *, event_ids: list[int]) -> None:
+    """Remove generations recorded by `charge_generation` whose work never started.
+
+    Use only for the exact ids a charge returned, and only when the request failed after
+    the charge and before the work was handed off. Deleting by id (not by account or
+    route) means a refund can never remove another request's charge.
+    """
+    if not event_ids:
+        return
+    await conn.execute("DELETE FROM generation_event WHERE id = ANY($1::bigint[])", event_ids)
 
 
 async def storage_used(conn: asyncpg.Connection, account_id: UUID) -> int:

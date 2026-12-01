@@ -59,6 +59,20 @@ def _job_status_redis_key(job_id: uuid.UUID) -> str:
     return f"job:{job_id}:status"
 
 
+async def _refund_charge(db_pool, charge_ids: list[int], *, job_id: uuid.UUID) -> None:
+    """Undo a generation charge whose job was never handed off. Best effort: if the
+    refund itself fails, log it loudly (the row stays counted) and let the caller
+    re-raise the original error."""
+    if not charge_ids or db_pool is None:
+        return
+    try:
+        async with db_pool.acquire() as conn:
+            await quota.refund_generation(conn, event_ids=charge_ids)
+        log.info("generate_charge_refunded", job_id=str(job_id), count=len(charge_ids))
+    except Exception:
+        log.exception("generate_charge_refund_failed", job_id=str(job_id), event_ids=charge_ids)
+
+
 def _idempotency_redis_key(request_id: uuid.UUID) -> str:
     """Maps a client-supplied request_id → the job_id we already created for it.
 
@@ -154,41 +168,52 @@ async def submit_generate(
     # ── 2b. Free generations cap (shared counter, ADR-037 D3 / ADR-043) ──────
     # Authed callers only: an anonymous BYOK submit has no account to count against.
     # Runs after the idempotency check, so a client retry is never charged twice.
+    # The charge commits on its own (`quota.charge_generation`), so it does not roll back
+    # with the Redis writes below. If those fail, `charge_ids` is refunded in the except.
+    charge_ids: list[int] = []
     if db_pool is not None and principal is not None:
         async with db_pool.acquire() as conn:
             account = await accounts_repo.get_or_create_account(
                 conn, idp_sub=principal.sub, email=principal.email
             )
-            await quota.charge_generation(conn, account_id=account.id, route="generate")
+            charge_ids = await quota.charge_generation(
+                conn, account_id=account.id, route="generate"
+            )
 
     # ── 3. Fresh job ─────────────────────────────────────────────────────────
     job_id = uuid.uuid4()
 
-    # ── 4. BYOK only: encrypt + store envelope ───────────────────────────────
-    if not managed:
-        master_key = parse_master_key(settings.byok_master_key)
-        envelope = encrypt_api_key(master_key, str(job_id), body.api_key)
+    try:
+        # ── 4. BYOK only: encrypt + store envelope ───────────────────────────
+        if not managed:
+            master_key = parse_master_key(settings.byok_master_key)
+            envelope = encrypt_api_key(master_key, str(job_id), body.api_key)
+            await r.set(
+                _byok_redis_key(job_id),
+                envelope,
+                ex=settings.byok_redis_ttl_seconds,
+            )
+
+        # ── 5. Initial status ────────────────────────────────────────────────
         await r.set(
-            _byok_redis_key(job_id),
-            envelope,
-            ex=settings.byok_redis_ttl_seconds,
+            _job_status_redis_key(job_id),
+            json.dumps({"status": "queued"}),
+            ex=settings.byok_redis_ttl_seconds * 10,
         )
 
-    # ── 5. Initial status ────────────────────────────────────────────────────
-    await r.set(
-        _job_status_redis_key(job_id),
-        json.dumps({"status": "queued"}),
-        ex=settings.byok_redis_ttl_seconds * 10,
-    )
-
-    # ── 6. Idempotency record ────────────────────────────────────────────────
-    # Holds longer than envelope so retries that arrive after envelope expiry
-    # still get the same job_id mapped (and see status = done/failed/expired).
-    await r.set(
-        idem_key,
-        str(job_id).encode("utf-8"),
-        ex=settings.byok_redis_ttl_seconds * 10,
-    )
+        # ── 6. Idempotency record ────────────────────────────────────────────
+        # Holds longer than envelope so retries that arrive after envelope expiry
+        # still get the same job_id mapped (and see status = done/failed/expired).
+        await r.set(
+            idem_key,
+            str(job_id).encode("utf-8"),
+            ex=settings.byok_redis_ttl_seconds * 10,
+        )
+    except Exception:
+        # No job was handed off, so the generation must not stay charged. The original
+        # error is re-raised; a refund failure is logged inside `_refund_charge`.
+        await _refund_charge(db_pool, charge_ids, job_id=job_id)
+        raise
 
     # ── 7. Dispatch background task ──────────────────────────────────────────
     background.add_task(
