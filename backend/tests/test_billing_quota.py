@@ -443,3 +443,23 @@ async def test_plan_status_requires_auth(client):
     app.state.db = _FakePool()
     r = await client.get(PLAN_STATUS)
     assert r.status_code in (401, 403)
+
+
+@db
+@pytest.mark.asyncio
+async def test_refund_generation_removes_only_the_charged_rows(conn):
+    """A refund deletes exactly the rows its charge returned, never another request's."""
+    acct = await _account(conn)
+    since = datetime.now(UTC) - timedelta(days=1)
+
+    mine = await quota.charge_generation(conn, account_id=acct.id, route="generate", count=2)
+    other = await quota.charge_generation(conn, account_id=acct.id, route="generate")
+    assert len(mine) == 2 and len(other) == 1
+
+    await quota.refund_generation(conn, event_ids=mine)
+
+    assert await quota.count_generations(conn, acct.id, since) == 1
+    remaining = await conn.fetchval(
+        "SELECT id FROM generation_event WHERE account_id = $1", acct.id
+    )
+    assert remaining == other[0]
