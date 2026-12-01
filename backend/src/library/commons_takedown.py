@@ -268,6 +268,25 @@ async def close_report(
     return _report_row(r) if r else None
 
 
+async def close_open_reports_for_book(
+    conn: asyncpg.Connection, *, book_id: str, note: str, triaged_by_sub: str
+) -> int:
+    """Close every open report on a book. Used on restore: the operator has reviewed the
+    listing, so earlier reports must not count toward a new auto-flag. Returns the count."""
+    rows = await conn.fetch(
+        """
+        UPDATE commons_report
+        SET status = 'dismissed', triage_note = $2, triaged_by_sub = $3, triaged_at = now()
+        WHERE book_id = $1 AND status = 'open'
+        RETURNING id
+        """,
+        book_id,
+        note,
+        triaged_by_sub,
+    )
+    return len(rows)
+
+
 async def owner_email(conn: asyncpg.Connection, owner_sub: str) -> str | None:
     """The owner's account email, for takedown notices. None when we do not hold one."""
     return await conn.fetchval("SELECT email FROM account WHERE idp_sub = $1", owner_sub)

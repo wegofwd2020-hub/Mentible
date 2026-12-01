@@ -228,6 +228,13 @@ async def restore_entry(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=f"listing is {e.current}; only a flagged listing can be restored",
                 ) from None
+            # Earlier reports are closed so they cannot re-flag the restored listing.
+            await commons_takedown.close_open_reports_for_book(
+                conn,
+                book_id=book_id,
+                note="closed on restore",
+                triaged_by_sub=admin.sub,
+            )
             await audit.record(
                 conn,
                 actor_sub=admin.sub,

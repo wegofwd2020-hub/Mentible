@@ -264,3 +264,36 @@ async def test_default_threshold_needs_distinct_accounts(client, pool, book_id, 
 
     assert (await report_as("member-3")).status_code == 201
     assert await _status(pool, book_id) == "flagged"  # third distinct account
+
+
+async def test_restore_closes_old_reports_so_one_new_report_cannot_reflag(
+    client, pool, book_id, monkeypatch
+):
+    monkeypatch.setattr(settings, "commons_auto_flag_min_reporters", 3)
+    await _publish(pool, book_id)
+    for sub in ("member-1", "member-2", "member-3"):
+        _as(sub)
+        await client.post(
+            f"/api/v1/author-commons/{book_id}/reports",
+            json={"reason": "impersonation", "description": "pretends to be a teacher"},
+        )
+    assert await _status(pool, book_id) == "flagged"
+
+    _as(OPERATOR, admin=True)
+    assert (
+        await client.post(f"/api/v1/admin/commons/entries/{book_id}/restore")
+    ).status_code == 200
+    assert await _status(pool, book_id) == "live"
+
+    # One new report after the restore must not re-flag: the old three are closed.
+    _as("member-4")
+    await client.post(
+        f"/api/v1/author-commons/{book_id}/reports",
+        json={"reason": "impersonation", "description": "again"},
+    )
+    assert await _status(pool, book_id) == "live"
+    async with pool.acquire() as c:
+        open_left = await c.fetchval(
+            "SELECT count(*) FROM commons_report WHERE book_id=$1 AND status='open'", book_id
+        )
+    assert open_left == 1
