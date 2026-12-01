@@ -29,6 +29,7 @@ export const HELP_TREE: HelpTreeNode[] = [
       { id: "leaf-appearance", title: "Appearance & themes", topicId: "appearance" },
       { id: "leaf-author-display-name", title: "Your publisher name on Author Commons", topicId: "author-display-name" },
       { id: "leaf-author-commons", title: "Sharing finished books on Author Commons", topicId: "author-commons" },
+      { id: "leaf-author-commons-report", title: "Reporting a book on Author Commons", topicId: "author-commons-report" },
       { id: "leaf-send-feedback", title: "Sending feedback", topicId: "send-feedback" },
     ],
   },

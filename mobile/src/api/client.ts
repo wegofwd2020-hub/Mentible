@@ -528,6 +528,29 @@ export async function hideAuthorCommons(token: string, bookId: string): Promise<
   if (!res.ok) throw new ApiError(res.status, await res.text().catch(() => ""), retryAfterSeconds(res));
 }
 
+// Report a live Author Commons listing (spec §4). The backend hides the listing at
+// once for the serious reasons (auto-flag). `reason` is one of the backend enum keys.
+export type CommonsReportReason =
+  | "copyright"
+  | "defamation_or_harassment"
+  | "harmful_or_illegal"
+  | "impersonation"
+  | "other";
+
+export async function reportCommonsEntry(
+  token: string,
+  bookId: string,
+  body: { reason: CommonsReportReason; description: string; contact_email?: string },
+): Promise<{ id: string; status: string }> {
+  const res = await authedFetch(`/author-commons/${encodeURIComponent(bookId)}/reports`, token, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new ApiError(res.status, await res.text().catch(() => ""), retryAfterSeconds(res));
+  return res.json();
+}
+
 // Authenticated artifact download for a published book (the commons detail's
 // Download buttons). Sends the Bearer token; the caller saves/shares the bytes.
 export async function downloadCommonsArtifact(

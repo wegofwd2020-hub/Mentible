@@ -9,6 +9,7 @@ import {
 } from "@/api/client";
 import { downloadArtifact } from "@/storage/epubLibrary";
 import { CommonsCover } from "@/components/CommonsCover";
+import { CommonsReportForm } from "@/components/CommonsReportForm";
 import { spacing, typography, type Palette } from "@/constants/theme";
 import { FRAUNCES } from "@/constants/fonts";
 import { useTheme, useThemedStyles } from "@/theme";
@@ -37,6 +38,7 @@ export function AuthorCommonsDetail({ bookId }: { bookId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<Fmt | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -111,6 +113,27 @@ export function AuthorCommonsDetail({ bookId }: { bookId: string }) {
         ))}
       </View>
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Report this book"
+        onPress={() => setReporting(true)}
+        style={styles.reportLink}
+      >
+        <Text style={styles.reportText}>Report this book</Text>
+      </Pressable>
+      {accessToken ? (
+        <CommonsReportForm
+          visible={reporting}
+          token={accessToken}
+          bookId={bookId}
+          title={book.title}
+          onClose={() => setReporting(false)}
+          onSubmitted={() => {
+            setReporting(false);
+            setNotice("Thanks. We've received your report and will review it.");
+          }}
+        />
+      ) : null}
     </ScrollView>
   );
 }
@@ -127,4 +150,6 @@ const makeStyles = (c: Palette) => ({
   btnText: { color: c.primaryText, fontWeight: "700" as const, fontSize: typography.sizeSm },
   notice: { color: c.textSecondary, fontSize: typography.sizeSm, marginTop: spacing.sm },
   error: { color: c.error, fontSize: typography.sizeMd, textAlign: "center" as const, padding: spacing.xl },
+  reportLink: { alignSelf: "flex-start" as const, marginTop: spacing.lg, paddingVertical: spacing.xs },
+  reportText: { color: c.textSecondary, fontSize: typography.sizeSm, textDecorationLine: "underline" as const },
 });

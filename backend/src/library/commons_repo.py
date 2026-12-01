@@ -8,6 +8,10 @@ from datetime import datetime
 import asyncpg
 
 
+class CommonsLocked(Exception):
+    """The listing is flagged or removed by an operator; the owner cannot republish it."""
+
+
 @dataclass
 class CommonsEntry:
     book_id: str
@@ -89,6 +93,8 @@ async def upsert_publish(
             published_at = now(),
             status       = 'live',
             updated_at   = now()
+        -- An operator's flag or removal is not undone by the owner republishing.
+        WHERE author_commons_entry.status NOT IN ('flagged', 'removed')
         RETURNING *
         """,
         book_id,
@@ -103,6 +109,9 @@ async def upsert_publish(
         bump_version,
         cover_thumb,
     )
+    if r is None:
+        # The conflict row was locked by an operator (flagged or removed): no catalog write.
+        raise CommonsLocked(book_id)
     return _row(r)
 
 
