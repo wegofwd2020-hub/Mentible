@@ -103,3 +103,11 @@ async def test_notice_skipped_without_address_and_failure_never_raises():
         takedown_mail, "send_html_email", new=AsyncMock(side_effect=RuntimeError("down"))
     ):
         await takedown_mail.notify_author_removed(to="a@example.org", title="T")  # must not raise
+
+
+@pytest.mark.parametrize(
+    ("reporters", "threshold", "expected"),
+    [(1, 1, True), (1, 3, False), (2, 3, False), (3, 3, True), (4, 3, True), (0, 0, False)],
+)
+def test_should_auto_flag(reporters, threshold, expected):
+    assert commons_takedown.should_auto_flag(reporters, threshold) is expected

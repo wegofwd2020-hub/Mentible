@@ -66,6 +66,12 @@ def _as(sub, *, admin=False):
 
 
 @pytest.fixture(autouse=True)
+def _one_reporter_flags(monkeypatch):
+    # Most cases below test the flag path, not the threshold. Threshold tests override this.
+    monkeypatch.setattr(settings, "commons_auto_flag_min_reporters", 1)
+
+
+@pytest.fixture(autouse=True)
 def _clear_overrides():
     yield
     app.dependency_overrides.pop(require_user, None)
@@ -235,3 +241,26 @@ async def test_admin_routes_require_super_admin(client, pool, book_id):
     assert resp.status_code == 403
     resp = await client.post(f"/api/v1/admin/commons/entries/{book_id}/restore")
     assert resp.status_code == 403
+
+
+async def test_default_threshold_needs_distinct_accounts(client, pool, book_id, monkeypatch):
+    monkeypatch.setattr(settings, "commons_auto_flag_min_reporters", 3)
+    await _publish(pool, book_id)
+
+    async def report_as(sub):
+        _as(sub)
+        return await client.post(
+            f"/api/v1/author-commons/{book_id}/reports",
+            json={"reason": "impersonation", "description": "pretends to be a teacher"},
+        )
+
+    assert (await report_as("member-1")).status_code == 201
+    assert (await report_as("member-2")).status_code == 201
+    assert await _status(pool, book_id) == "live"  # two accounts: not yet
+
+    # The same account again does not count as a new reporter.
+    assert (await report_as("member-2")).status_code == 201
+    assert await _status(pool, book_id) == "live"
+
+    assert (await report_as("member-3")).status_code == 201
+    assert await _status(pool, book_id) == "flagged"  # third distinct account
