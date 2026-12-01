@@ -1,4 +1,4 @@
-"""Open Library endpoints (ADR-027 / ADR-021 D8) — publish + reader access.
+"""Author Commons endpoints (ADR-027 / ADR-021 D8) — publish + reader access.
 
 - POST /library/{book_id}/publish  — author publishes a book's EPUB/PDF (auth).
   Reuses the async export job: it compiles off-request and, on success, promotes
@@ -67,7 +67,7 @@ async def publish_book(
     r: redis.Redis = Depends(get_redis),
     principal: Principal = Depends(require_active_user),
 ) -> ExportSubmitResponse:
-    """Publish a book to the Open Library. Body is the book.json; returns a job id
+    """Publish a book to Author Commons. Body is the book.json; returns a job id
     to poll on GET /export/jobs/{id} (the same async export machinery). On done,
     the artifact is hosted + registered for readers."""
     fmt = format.lower()
@@ -81,7 +81,7 @@ async def publish_book(
     if db_pool is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="the Open Library is not available",
+            detail="Author Commons is not available",
         )
 
     raw = await request.body()
