@@ -29,7 +29,7 @@ from backend.src.core.redis_dep import get_redis
 from backend.src.export import compiler
 from backend.src.export import tasks as export_tasks
 from backend.src.export.schemas import ExportSubmitResponse
-from backend.src.library import artifact_store, commons_repo, published_repo
+from backend.src.library import artifact_store, commons_repo, commons_takedown, published_repo
 from backend.src.library.commons_metadata import (
     missing_fields_message,
     missing_publish_fields,
@@ -122,6 +122,14 @@ async def publish_book(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="this book is published by another account",
+        )
+    async with db_pool.acquire() as conn:
+        existing = await commons_repo.get_entry(conn, book_id)
+    if existing is not None and commons_takedown.is_locked(existing.status):
+        # An operator took this listing down; the owner cannot replace its files (spec §3).
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="this book was taken down by Mentible",
         )
 
     metadata = book.get("metadata") or {}

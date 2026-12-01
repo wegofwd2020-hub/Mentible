@@ -5,18 +5,23 @@ No router prefix: every route spells its full path (more routes share this modul
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 from backend.src.auth.deps import require_user
 from backend.src.auth.principal import Principal
-from backend.src.library import commons_repo
+from backend.src.core.rate_limit import enforce_rate_limit
+from backend.src.library import commons_repo, commons_takedown, takedown_mail
 
 router = APIRouter(tags=["author-commons"])
 
 PAGE_SIZE = 20
+
+# Deliberately simple: one @, no spaces, a dot in the domain. Delivery is the real check.
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class CommonsSummary(BaseModel):
@@ -127,5 +132,85 @@ async def hide_commons_entry(
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not found")
         if entry.owner_sub != principal.sub:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="not the owner")
-        await commons_repo.set_status(conn, book_id=book_id, status="hidden")
+        if commons_takedown.is_locked(entry.status):
+            # An operator took this listing down; the owner cannot change it (spec §3).
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="this book was taken down by Mentible",
+            )
+        hidden = await commons_repo.hide_if_not_locked(
+            conn, book_id=book_id, owner_sub=principal.sub
+        )
+        if not hidden:
+            # An operator flagged or removed it between the read above and this write.
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="this book was taken down by Mentible",
+            )
     return {"status": "hidden"}
+
+
+class ReportIn(BaseModel):
+    reason: str = Field(min_length=1, max_length=40)
+    description: str = Field(min_length=1, max_length=2000)
+    contact_email: str | None = Field(default=None, max_length=320)
+
+    @field_validator("reason")
+    @classmethod
+    def _known_reason(cls, v: str) -> str:
+        if v not in commons_takedown.REPORT_REASONS:
+            raise ValueError("unknown reason")
+        return v
+
+    @field_validator("contact_email")
+    @classmethod
+    def _plausible_email(cls, v: str | None) -> str | None:
+        if v is None or v.strip() == "":
+            return None
+        v = v.strip()
+        if not _EMAIL_RE.match(v):
+            raise ValueError("contact_email is not a valid address")
+        return v
+
+
+class ReportOut(BaseModel):
+    id: str
+    status: str
+
+
+@router.post(
+    "/api/v1/author-commons/{book_id}/reports",
+    status_code=status.HTTP_201_CREATED,
+    response_model=ReportOut,
+    # Per-identity limit: stops one account flooding the review queue or auto-flagging
+    # many books. Fail-open on a limiter outage (see core/rate_limit).
+    dependencies=[Depends(enforce_rate_limit)],
+)
+async def report_commons_entry(
+    book_id: str,
+    body: ReportIn,
+    request: Request,
+    principal: Principal = Depends(require_user),
+) -> ReportOut:
+    """Report a live Author Commons listing (spec §4). The reporter's identity is never
+    shown to the author. Auto-flag reasons hide the listing at once (spec §5.1)."""
+    pool = _pool(request)
+    async with pool.acquire() as conn:
+        reporter_id = await conn.fetchval(
+            "SELECT id FROM account WHERE idp_sub = $1", principal.sub
+        )
+        try:
+            report, change = await commons_takedown.file_report(
+                conn,
+                book_id=book_id,
+                reporter_account_id=reporter_id,
+                reason=body.reason,
+                description=body.description,
+                contact_email=body.contact_email,
+            )
+        except commons_takedown.BookNotFound:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not found") from None
+        owner = await commons_takedown.owner_email(conn, change.owner_sub) if change else None
+    if change is not None:
+        await takedown_mail.notify_author_flagged(to=owner, title=change.title, reason=body.reason)
+    return ReportOut(id=str(report.id), status=report.status)

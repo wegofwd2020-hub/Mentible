@@ -1248,6 +1248,31 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
   },
   {
+    id: "author-commons-report",
+    title: "Reporting a book on Author Commons",
+    featureKey: "author-commons-report",
+    keywords: ["report", "complaint", "copyright", "abuse", "harassment", "impersonation", "takedown", "flag", "author commons"],
+    blocks: [
+      {
+        kind: "text",
+        text: "If a book on Author Commons breaks the rules, or you own the work it copies, you can report it. Open the book and tap Report this book.",
+      },
+      {
+        kind: "steps",
+        steps: [
+          "Open the book on Author Commons and tap Report this book.",
+          "Choose the reason that fits best.",
+          "Describe the problem. For a copyright claim, name the work that is affected.",
+          "Add an email address if you want an update. It is optional.",
+        ],
+      },
+      {
+        kind: "text",
+        text: "Reports are read by the Mentible team. The author is not told who reported. For some serious reasons (harmful or illegal content, or impersonation), the book is hidden while we review it. The author can't republish it until the review is finished.",
+      },
+    ],
+  },
+  {
     id: "send-feedback",
     title: "Sending feedback",
     featureKey: "send-feedback",

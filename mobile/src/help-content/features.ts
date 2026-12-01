@@ -52,6 +52,7 @@ export const FEATURES = [
   { key: "send-feedback", label: "Sending feedback from anywhere in the app" },
   { key: "author-display-name", label: "Publisher name shown on Author Commons" },
   { key: "author-commons", label: "Author Commons (sharing finished books)" },
+  { key: "author-commons-report", label: "Reporting a book on Author Commons" },
 ] as const;
 
 export type FeatureKey = (typeof FEATURES)[number]["key"];

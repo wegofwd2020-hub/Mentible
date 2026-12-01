@@ -43,7 +43,7 @@ from backend.src.analytics.schemas import EventIn
 from backend.src.core.log_redaction import get_logger
 from backend.src.export import compiler
 from backend.src.export import trust as export_trust
-from backend.src.library import artifact_store, commons_repo, published_repo
+from backend.src.library import artifact_store, commons_repo, commons_takedown, published_repo
 
 log = get_logger("export.tasks")
 
@@ -237,19 +237,26 @@ async def run_export(
     # successful export even if publishing fails; the client sees published=False.
     if publish_book_id and db_pool is not None:
         try:
-            path = artifact_store.store_artifact(publish_book_id, fmt, result.data)
+            # An operator-locked listing keeps its reviewed file: do not overwrite it.
             async with db_pool.acquire() as conn:
-                await published_repo.upsert(
-                    conn,
-                    book_id=publish_book_id,
-                    fmt=fmt,
-                    content_hash=artifact_store.content_hash(result.data),
-                    size_bytes=len(result.data),
-                    filename=artifact_filename(result.title, fmt),
-                    storage_path=path,
-                    published_by_sub=published_by_sub,
-                )
-            payload["published"] = True
+                current = await commons_repo.get_entry(conn, publish_book_id)
+            if current is not None and commons_takedown.is_locked(current.status):
+                payload["published"] = False
+                log.warning("export_publish_skipped_locked", job_id=str(job_id))
+            else:
+                path = artifact_store.store_artifact(publish_book_id, fmt, result.data)
+                async with db_pool.acquire() as conn:
+                    await published_repo.upsert(
+                        conn,
+                        book_id=publish_book_id,
+                        fmt=fmt,
+                        content_hash=artifact_store.content_hash(result.data),
+                        size_bytes=len(result.data),
+                        filename=artifact_filename(result.title, fmt),
+                        storage_path=path,
+                        published_by_sub=published_by_sub,
+                    )
+                payload["published"] = True
         except Exception:
             log.error("export_publish_failed", job_id=str(job_id), book_id=publish_book_id)
             payload["published"] = False
