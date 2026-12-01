@@ -7,6 +7,24 @@ distinct book ids could share one file. See `backend/src/library/artifact_migrat
 **Who runs it:** the operator with production shell and database access (on the VPS).
 **Not** run from a laptop or CI. Never run `--apply` without completing steps 1–4.
 
+## Status: prod done (2026-12-01)
+
+Prod dry run on backend `26680f98` (alembic 0046): `unique_legacy` 30, `move` 0, `lost` 0,
+`missing` 0, `already_new` 0, `unknown_layout` 0. Nothing to apply, so no `--apply` and no author
+notices. Recorded on #670. The steps below stay for any future run on a different store.
+
+**The script is not in the prod image** (`scripts/` is not copied in). Run it over stdin:
+
+```bash
+ssh ketz1 'docker exec -i mentible-api python -' < scripts/migrate_legacy_artifact_paths.py
+```
+
+This runs the default dry run. For `--apply`, add the flag after `-` (only after the checks in steps 1–4):
+
+```bash
+ssh ketz1 'docker exec -i mentible-api python - --apply' < scripts/migrate_legacy_artifact_paths.py
+```
+
 ---
 
 ## 0. What the run can do
