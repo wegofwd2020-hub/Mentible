@@ -70,7 +70,7 @@ reason category and the outcome.
 
 1. Report arrives → the book is **not** hidden by a single report. For a category that is
    clearly serious (proposed: harmful or illegal content and impersonation), the book is
-   **flagged** once **[OWNER: 3 — proposed, `commons_auto_flag_min_reporters`]** different
+   **flagged** once **3 (owner-confirmed, `commons_auto_flag_min_reporters`)** different
    accounts have reported it. Each account counts once, however many reports it files.
    Other reports wait for triage. Setting the threshold to 1 restores hide-on-first-report.
 2. **Triage** (operator, super-admin, ADR-020). Acknowledge the reporter within
@@ -142,7 +142,7 @@ reason category and the outcome.
 | # | Decision | Owner |
 |---|---|---|
 | 1 | Support address for reports | OWNER |
-| 2 | Which report categories auto-hide, and the distinct-reporter threshold (default 3) | OWNER |
+| 2 | Which report categories auto-hide: harmful or illegal, impersonation (distinct-reporter threshold: 3, confirmed) | ~~OWNER~~ decided |
 | 3 | Acknowledge and decision response targets | OWNER |
 | 4 | Retention of files after removal (30 days proposed) | OWNER |
 | 5 | Repeat-offender threshold | OWNER |
