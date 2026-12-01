@@ -142,7 +142,7 @@ reason category and the outcome.
 | # | Decision | Owner |
 |---|---|---|
 | 1 | Support address for reports | OWNER |
-| 2 | Which report categories auto-hide: harmful or illegal, impersonation (distinct-reporter threshold: 3, confirmed) | ~~OWNER~~ decided |
+| 2 | Which report categories auto-hide (proposed: harmful or illegal, impersonation). Distinct-reporter threshold is decided: 3 | OWNER |
 | 3 | Acknowledge and decision response targets | OWNER |
 | 4 | Retention of files after removal (30 days proposed) | OWNER |
 | 5 | Repeat-offender threshold | OWNER |
