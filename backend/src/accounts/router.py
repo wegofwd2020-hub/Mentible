@@ -25,6 +25,7 @@ from backend.src.accounts.schemas import (
 from backend.src.auth import identity_admin
 from backend.src.auth.principal import Principal
 from backend.src.db.deps import get_conn
+from backend.src.library import artifact_store, commons_takedown
 
 router = APIRouter(prefix="/api/v1/account", tags=["account"])
 
@@ -198,5 +199,8 @@ async def delete_my_account(
     state consistent: if the external delete fails, it raises before we drop the DB
     row (nothing is left half-deleted). When disabled it's a no-op (app-row-only)."""
     await identity_admin.delete_identity(principal.sub)
-    await repo.delete_account(conn, idp_sub=principal.sub)
+    async with conn.transaction():
+        paths = await commons_takedown.purge_owner_listings(conn, principal.sub)
+        await repo.delete_account(conn, idp_sub=principal.sub)
+    artifact_store.delete_artifacts(paths)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -48,6 +48,7 @@ from backend.src.auth.principal import Principal
 from backend.src.billing import entitlement_repo, plans, usage_repo
 from backend.src.db.deps import get_conn
 from backend.src.email.welcome import send_welcome_email
+from backend.src.library import artifact_store, commons_takedown
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 
@@ -220,8 +221,10 @@ async def delete_user(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no such user")
     await identity_admin.delete_identity(sub)
     async with conn.transaction():
+        paths = await commons_takedown.purge_owner_listings(conn, sub)
         await repo.delete_account(conn, idp_sub=sub)
         await _audit(conn, admin, "user.delete", sub)
+    artifact_store.delete_artifacts(paths)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

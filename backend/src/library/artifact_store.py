@@ -13,6 +13,9 @@ import os
 import re
 
 from backend.config import settings
+from backend.src.core.log_redaction import get_logger
+
+log = get_logger(__name__)
 
 _EXT = {"epub": "epub", "pdf": "pdf"}
 
@@ -30,8 +33,13 @@ def _safe(component: str) -> str:
 
 
 def artifact_path(book_id: str, fmt: str) -> str:
+    """Storage path for a book's artifact. The folder is a hash of the exact book id, so
+    two different ids can never share a file. (`_safe` collapsed `a.b` and `a-b` to one
+    folder, which let one account overwrite or delete another's file.) Existing rows keep
+    their stored `storage_path`; only new publishes use this layout."""
     ext = _EXT.get(fmt, "bin")
-    return os.path.join(settings.artifact_store_dir, _safe(book_id), f"{fmt}.{ext}")
+    folder = hashlib.sha256(book_id.encode("utf-8")).hexdigest()[:32]
+    return os.path.join(settings.artifact_store_dir, folder, f"{fmt}.{ext}")
 
 
 def _assert_within_store(path: str) -> None:
@@ -53,6 +61,19 @@ def store_artifact(book_id: str, fmt: str, data: bytes) -> str:
         f.write(data)
     os.replace(tmp, path)
     return path
+
+
+def delete_artifacts(paths: list[str]) -> None:
+    """Remove stored artifact files. Best effort: a missing file is fine, and a path
+    outside the store is refused and skipped (never deleted)."""
+    for path in paths:
+        try:
+            _assert_within_store(path)
+            os.remove(path)
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError):
+            log.warning("artifact_delete_failed")
 
 
 def read_artifact(path: str) -> bytes | None:

@@ -252,3 +252,41 @@ async def close_report(
 async def owner_email(conn: asyncpg.Connection, owner_sub: str) -> str | None:
     """The owner's account email, for takedown notices. None when we do not hold one."""
     return await conn.fetchval("SELECT email FROM account WHERE idp_sub = $1", owner_sub)
+
+
+async def purge_owner_listings(conn: asyncpg.Connection, owner_sub: str) -> list[str]:
+    """Account deletion (spec §9, ADR-014 D8): drop every Author Commons listing and
+    published artifact the owner claimed. Runs inside the caller's transaction. Returns
+    the stored file paths so the caller can delete them after commit. Reports are kept
+    for the record: they reference a book id, not the owner."""
+    book_ids = [
+        r["book_id"]
+        for r in await conn.fetch(
+            "SELECT book_id FROM published_book_owner WHERE owner_sub = $1 "
+            "UNION SELECT book_id FROM author_commons_entry WHERE owner_sub = $1",
+            owner_sub,
+        )
+    ]
+    if not book_ids:
+        return []
+    paths = [
+        r["storage_path"]
+        for r in await conn.fetch(
+            "SELECT storage_path FROM published_artifact WHERE book_id = ANY($1::text[])",
+            book_ids,
+        )
+    ]
+    await conn.execute("DELETE FROM published_artifact WHERE book_id = ANY($1::text[])", book_ids)
+    await conn.execute("DELETE FROM author_commons_entry WHERE book_id = ANY($1::text[])", book_ids)
+    await conn.execute("DELETE FROM published_book_owner WHERE book_id = ANY($1::text[])", book_ids)
+    # Defence in depth: never delete a file that another row still points to.
+    if not paths:
+        return []
+    still_used = {
+        r["storage_path"]
+        for r in await conn.fetch(
+            "SELECT storage_path FROM published_artifact WHERE storage_path = ANY($1::text[])",
+            paths,
+        )
+    }
+    return [p for p in paths if p not in still_used]
