@@ -22,6 +22,8 @@ from datetime import datetime
 
 import asyncpg
 
+from backend.config import settings
+
 REPORT_REASONS: tuple[str, ...] = (
     "copyright",
     "defamation_or_harassment",
@@ -33,6 +35,12 @@ REPORT_REASONS: tuple[str, ...] = (
 # Reasons that hide the listing as soon as the report is filed (spec §5.1). Proposed
 # defaults, pending owner decision #2.
 AUTO_FLAG_REASONS: frozenset[str] = frozenset({"harmful_or_illegal", "impersonation"})
+
+
+def should_auto_flag(distinct_reporters: int, threshold: int) -> bool:
+    """True once enough different accounts have reported the listing for a serious reason."""
+    return distinct_reporters >= max(1, threshold)
+
 
 # Book-state actions an operator may take.
 BOOK_ACTIONS: frozenset[str] = frozenset({"flag", "restore", "remove"})
@@ -169,7 +177,9 @@ async def file_report(
     contact_email: str | None,
 ) -> tuple[Report, BookChange | None]:
     """File a report on a live listing. For auto-flag reasons the listing is flagged in the
-    same transaction. Raises BookNotFound when the listing is missing or not live."""
+    same transaction once `commons_auto_flag_min_reporters` distinct accounts have reported it.
+    Raises BookNotFound when the listing is missing or not live."""
+    threshold = settings.commons_auto_flag_min_reporters
     async with conn.transaction():
         status = await conn.fetchval(
             "SELECT status FROM author_commons_entry WHERE book_id = $1 FOR UPDATE", book_id
@@ -193,9 +203,18 @@ async def file_report(
         report = _report_row(r)
         change = None
         if reason in AUTO_FLAG_REASONS and status == "live":
-            change = await apply_book_action(
-                conn, book_id=book_id, action="flag", flag_reason=reason
+            # Count distinct accounts, not reports: one account filing twice is one reporter.
+            reporters = await conn.fetchval(
+                "SELECT count(DISTINCT reporter_account_id) FROM commons_report "
+                "WHERE book_id = $1 AND status = 'open' AND reason = ANY($2::text[]) "
+                "AND reporter_account_id IS NOT NULL",
+                book_id,
+                sorted(AUTO_FLAG_REASONS),
             )
+            if should_auto_flag(reporters, threshold):
+                change = await apply_book_action(
+                    conn, book_id=book_id, action="flag", flag_reason=reason
+                )
     return report, change
 
 
@@ -247,6 +266,25 @@ async def close_report(
         triaged_by_sub,
     )
     return _report_row(r) if r else None
+
+
+async def close_open_reports_for_book(
+    conn: asyncpg.Connection, *, book_id: str, note: str, triaged_by_sub: str
+) -> int:
+    """Close every open report on a book. Used on restore: the operator has reviewed the
+    listing, so earlier reports must not count toward a new auto-flag. Returns the count."""
+    rows = await conn.fetch(
+        """
+        UPDATE commons_report
+        SET status = 'dismissed', triage_note = $2, triaged_by_sub = $3, triaged_at = now()
+        WHERE book_id = $1 AND status = 'open'
+        RETURNING id
+        """,
+        book_id,
+        note,
+        triaged_by_sub,
+    )
+    return len(rows)
 
 
 async def owner_email(conn: asyncpg.Connection, owner_sub: str) -> str | None:

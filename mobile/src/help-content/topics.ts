@@ -1268,7 +1268,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         kind: "text",
-        text: "Reports are read by the Mentible team. The author is not told who reported. For some serious reasons (harmful or illegal content, or impersonation), the book is hidden while we review it. The author can't republish it until the review is finished.",
+        text: "Reports are read by the Mentible team. The author is not told who reported. For some serious reasons (harmful or illegal content, or impersonation), the book is hidden while we review it once several different members have reported it. The author can't republish it until the review is finished.",
       },
     ],
   },

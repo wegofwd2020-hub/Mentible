@@ -11,6 +11,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field, field_validator
 
+from backend.src.accounts import repo as account_repo
 from backend.src.auth.deps import require_user
 from backend.src.auth.principal import Principal
 from backend.src.core.rate_limit import enforce_rate_limit
@@ -196,9 +197,12 @@ async def report_commons_entry(
     shown to the author. Auto-flag reasons hide the listing at once (spec §5.1)."""
     pool = _pool(request)
     async with pool.acquire() as conn:
-        reporter_id = await conn.fetchval(
-            "SELECT id FROM account WHERE idp_sub = $1", principal.sub
+        # Create the account row if this is the reporter's first server call. A report from
+        # an account with no row would count as nothing toward the auto-flag threshold.
+        reporter = await account_repo.get_or_create_account(
+            conn, idp_sub=principal.sub, email=principal.email
         )
+        reporter_id = reporter.id
         try:
             report, change = await commons_takedown.file_report(
                 conn,

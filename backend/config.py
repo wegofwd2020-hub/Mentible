@@ -293,6 +293,11 @@ class Settings(BaseSettings):
     # ~100-unit fair-use posture while allowing regeneration/iteration.
     rate_limit_per_day: int = Field(default=500, ge=0)
 
+    # Author Commons auto-flag threshold (spec §5.1, #670). A serious-reason report hides
+    # the listing once this many DIFFERENT accounts have reported it. 1 = hide on the
+    # first report. Default 3 is a proposal pending owner sign-off.
+    commons_auto_flag_min_reporters: int = Field(default=3, ge=1)
+
     # Open Shelves web feed-fetch limiter (ADR-028 escape hatch). This endpoint is
     # ANONYMOUS and fetches arbitrary third-party URLs, so its limiter is the abuse
     # control — and unlike the /generate limiter it fails CLOSED (see rate_limit.py).
