@@ -311,3 +311,48 @@ export function feedbackExportUrl(f: FeedbackFilters, format: "csv" | "json"): s
   p.set("format", format);
   return `${resolveBaseUrl()}/api/v1/admin/feedback/export?${p.toString()}`;
 }
+
+// Author Commons takedown (spec §6; backend /api/v1/admin/commons). Operator-only.
+// The backend re-checks super-admin on every call. Metadata and report text only.
+export interface CommonsReportRow {
+  id: string;
+  book_id: string;
+  title: string | null;
+  book_status: string | null; // live | hidden | flagged | removed | null (listing gone)
+  reason: string;
+  description: string;
+  contact_email: string | null;
+  status: string;
+  created_at: string;
+}
+
+export interface CommonsReportList {
+  items: CommonsReportRow[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export type CommonsTriageAction = "dismiss" | "flag" | "remove";
+
+export async function listCommonsReports(token: string, page = 1): Promise<CommonsReportList> {
+  return (await adminFetch<CommonsReportList>(`/commons/reports?page=${page}`, token)) as CommonsReportList;
+}
+
+export async function triageCommonsReport(
+  token: string,
+  reportId: string,
+  action: CommonsTriageAction,
+  note?: string,
+): Promise<void> {
+  await adminFetch(`/commons/reports/${encodeURIComponent(reportId)}/triage`, token, {
+    method: "POST",
+    body: JSON.stringify({ action, note: note || undefined }),
+  });
+}
+
+export async function restoreCommonsEntry(token: string, bookId: string): Promise<void> {
+  await adminFetch(`/commons/entries/${encodeURIComponent(bookId)}/restore`, token, {
+    method: "POST",
+  });
+}

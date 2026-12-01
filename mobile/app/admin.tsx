@@ -88,6 +88,16 @@ export default function AdminScreen() {
 
         <Pressable
           style={styles.linkRow}
+          onPress={() => router.push("/admin/commons-reports")}
+          accessibilityRole="button"
+          accessibilityLabel="View Author Commons reports"
+        >
+          <Text style={styles.linkText}>Author Commons reports</Text>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.linkRow}
           onPress={() => router.push("/admin/welcome")}
           accessibilityRole="button"
           accessibilityLabel="Send a welcome email"
