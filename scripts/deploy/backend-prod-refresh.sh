@@ -11,8 +11,8 @@
 # Safe by default. Without --deploy it only reports the live state.
 set -euo pipefail
 
-COMMIT="0725d682a672a1b54d1210bb859b5461ea763f71"
-EXPECTED_SHA="834c2342d23289ef18e2988825e4d239077a0aee509b2267910465a4ac3e40e3"
+COMMIT="26680f98a9e516a94614defba40d78580668551c"
+EXPECTED_SHA="1033c629de80ef0aeb98bd9ed6cd6726d243396cb1a52661fbb9c99f09d8bb2a"
 REPO="wegofwd2020-hub/Mentible"
 ARCHIVE_URL="https://codeload.github.com/$REPO/tar.gz/$COMMIT"
 REFRESH_URL="https://raw.githubusercontent.com/$REPO/$COMMIT/scripts/deploy/backend-refresh.sh"
