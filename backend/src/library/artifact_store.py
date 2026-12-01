@@ -33,8 +33,13 @@ def _safe(component: str) -> str:
 
 
 def artifact_path(book_id: str, fmt: str) -> str:
+    """Storage path for a book's artifact. The folder is a hash of the exact book id, so
+    two different ids can never share a file. (`_safe` collapsed `a.b` and `a-b` to one
+    folder, which let one account overwrite or delete another's file.) Existing rows keep
+    their stored `storage_path`; only new publishes use this layout."""
     ext = _EXT.get(fmt, "bin")
-    return os.path.join(settings.artifact_store_dir, _safe(book_id), f"{fmt}.{ext}")
+    folder = hashlib.sha256(book_id.encode("utf-8")).hexdigest()[:32]
+    return os.path.join(settings.artifact_store_dir, folder, f"{fmt}.{ext}")
 
 
 def _assert_within_store(path: str) -> None:

@@ -279,4 +279,14 @@ async def purge_owner_listings(conn: asyncpg.Connection, owner_sub: str) -> list
     await conn.execute("DELETE FROM published_artifact WHERE book_id = ANY($1::text[])", book_ids)
     await conn.execute("DELETE FROM author_commons_entry WHERE book_id = ANY($1::text[])", book_ids)
     await conn.execute("DELETE FROM published_book_owner WHERE book_id = ANY($1::text[])", book_ids)
-    return paths
+    # Defence in depth: never delete a file that another row still points to.
+    if not paths:
+        return []
+    still_used = {
+        r["storage_path"]
+        for r in await conn.fetch(
+            "SELECT storage_path FROM published_artifact WHERE storage_path = ANY($1::text[])",
+            paths,
+        )
+    }
+    return [p for p in paths if p not in still_used]
