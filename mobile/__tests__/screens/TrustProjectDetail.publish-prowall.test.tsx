@@ -48,7 +48,7 @@ const inputs = [{ id: "i" }];
 
 const projectData = {
   project: {
-    project: { id: "p1", title: "Medicare", topic: null },
+    project: { id: "p1", title: "Medicare", topic: null, rights_holder: "Test Holder", rights_attested_at: "2026-01-01T00:00:00Z" },
     my_role: "owner",
     inputs,
     artifacts: [
