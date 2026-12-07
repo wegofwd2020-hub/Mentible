@@ -289,15 +289,14 @@ def test_export_authenticated_pro_202(monkeypatch):
 
 
 def test_export_anonymous_not_gated(monkeypatch):
-    """The anonymous/public demo export MUST pass through ungated — no
-    principal ⇒ no gate, regardless of Free/Pro. This is the load-bearing
-    assertion: a bug here would 402 the demo."""
+    """F4 item 2: anonymous export is refused with 401 (sign in), not the Pro-wall.
+    The Pro gate must never 402 a caller who has no account to meter."""
     monkeypatch.setattr(compiler, "compile_book", _fake_compile)
     with TestClient(app) as c:
         app.dependency_overrides.pop(optional_user, None)  # no auth header, no override
         r = c.post("/api/v1/export/jobs?format=epub", content=_BOOK)
         assert r.status_code != 402
-        assert r.status_code == 202, r.text
+        assert r.status_code == 401, r.text
 
 
 # ── Gate 3b: the legacy SYNC /export endpoint (same Pro-wall, no sibling gap) ─
@@ -339,14 +338,14 @@ def test_sync_export_authenticated_pro_200(monkeypatch):
 
 
 def test_sync_export_anonymous_not_gated(monkeypatch):
-    """The anonymous/public demo sync export MUST pass through ungated too —
-    mirrors test_export_anonymous_not_gated for /export/jobs."""
+    """F4 item 2: anonymous sync export is refused with 401 (sign in). It must
+    never 402 the caller — mirrors test_export_anonymous_not_gated for /export/jobs."""
     monkeypatch.setattr(compiler, "compile_book", _fake_compile)
     with TestClient(app) as c:
         app.dependency_overrides.pop(optional_user, None)  # no auth header, no override
         r = c.post("/api/v1/export?format=epub", content=_BOOK)
         assert r.status_code != 402
-        assert r.status_code == 200, r.text
+        assert r.status_code == 401, r.text
 
 
 def test_sync_export_cover_never_gated_even_for_free_user(monkeypatch):
