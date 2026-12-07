@@ -187,6 +187,9 @@ export async function getStructureJob(
 // a sub-second synchronous call. 422 → the book has no generated content (or is
 // malformed); surface via ApiError.body. diagrams=true renders Mermaid→SVG.
 export interface ExportOptions {
+  // Session token. Required for a trust-project book (it sends project_id): the
+  // backend approval gate 401s "sign in" without it.
+  token?: string;
   format?: "epub" | "pdf" | "cover" | "docx" | "pack"; // "cover" → a PNG thumbnail of the cover; "pack" → a zip Publish Pack (P2-6 Scope B)
   diagrams?: boolean;
   // Distribution-target profile — epub-family only. "kdp"
@@ -297,6 +300,7 @@ async function submitExportJob(
   format: "epub" | "pdf" | "docx" | "pack",
   diagrams: boolean,
   profile?: "default" | "kdp" | "epub2",
+  token?: string,
 ): Promise<string> {
   const { wire, projectId } = splitTrustProject(book);
   const params = new URLSearchParams({ format, diagrams: String(diagrams) });
@@ -304,7 +308,10 @@ async function submitExportJob(
   if (projectId) params.set("project_id", projectId);
   const res = await fetch(`${BASE_URL}/api/v1/export/jobs?${params.toString()}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify(wire),
   });
   if (!res.ok) {
@@ -381,7 +388,7 @@ export async function exportBook(book: Book, opts: ExportOptions = {}): Promise<
   const format = opts.format ?? "epub";
   if (format === "cover") return exportCoverSync(book);
 
-  const jobId = await submitExportJob(book, format, opts.diagrams ?? false, opts.profile);
+  const jobId = await submitExportJob(book, format, opts.diagrams ?? false, opts.profile, opts.token);
   opts.onSubmitted?.(jobId);
   const job = await pollExportJob(jobId);
   if (job.status === "failed") {

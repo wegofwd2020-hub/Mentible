@@ -114,7 +114,7 @@ it("Pro plan with export_docx — Download Word renders (per-asset) and submits 
   expect(screen.getByLabelText("Download Chapter outline as PDF")).toBeTruthy();
 
   fireEvent.press(wordBtn);
-  await waitFor(() => expect(mockTrackedExport).toHaveBeenCalledWith(expect.anything(), "docx", { diagrams: true }));
+  await waitFor(() => expect(mockTrackedExport).toHaveBeenCalledWith(expect.anything(), "docx", expect.objectContaining({ diagrams: true })));
   await waitFor(() =>
     expect(mockDownloadArtifact).toHaveBeenCalledWith(
       expect.any(ArrayBuffer),
@@ -168,7 +168,7 @@ it("whole-book (Per topic) — Download Word renders when entitled and submits f
   expect(screen.getByLabelText("Download book as PDF")).toBeTruthy();
 
   fireEvent.press(wordBtn);
-  await waitFor(() => expect(mockTrackedExport).toHaveBeenCalledWith(expect.anything(), "docx", { diagrams: true }));
+  await waitFor(() => expect(mockTrackedExport).toHaveBeenCalledWith(expect.anything(), "docx", expect.objectContaining({ diagrams: true })));
   await waitFor(() =>
     expect(mockDownloadArtifact).toHaveBeenCalledWith(
       expect.any(ArrayBuffer),

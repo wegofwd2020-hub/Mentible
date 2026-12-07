@@ -146,7 +146,7 @@ it("book_validated:true — Add to Library assembles topics, saves Studio copy, 
   // Library copy: compiled EPUB via trackedExport, best-effort cover via
   // exportBook, then saveEpub — this is what makes it show up in the Library
   // tab (listEpubs), which saveBook alone never did.
-  await waitFor(() => expect(mockTrackedExport).toHaveBeenCalledWith(expect.anything(), "epub", { diagrams: true }));
+  await waitFor(() => expect(mockTrackedExport).toHaveBeenCalledWith(expect.anything(), "epub", expect.objectContaining({ diagrams: true })));
   await waitFor(() => expect(mockSaveEpub).toHaveBeenCalledWith({
     bookId: savedBook.id,
     title: savedBook.title,
