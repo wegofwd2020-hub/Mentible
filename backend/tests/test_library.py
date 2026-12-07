@@ -28,6 +28,18 @@ _BOOK = {
 }
 
 
+@pytest.fixture(autouse=True)
+def _gate_allows(monkeypatch):
+    """The F4 approval gate has its own tests (test_trust_publish_gate.py). These
+    publish tests use bare fake DB connections, so let the gate pass here."""
+    from backend.src.trust import publish_gate
+
+    async def _allow(*a, **k):
+        return None
+
+    monkeypatch.setattr(publish_gate, "check_publish", _allow)
+
+
 # ── fakes ────────────────────────────────────────────────────────────────────
 class _RecordingConn:
     def __init__(self, rows=None, owner="author-1"):

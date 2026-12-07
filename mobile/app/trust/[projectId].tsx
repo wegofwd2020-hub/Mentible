@@ -2101,7 +2101,9 @@ function TrustProjectDetailInner() {
         }
       }
     }
-    return topicsToBook(project.project.title, toc, sectionsByTopic, inputs, rightsMetadata(project.project));
+    const book = topicsToBook(project.project.title, toc, sectionsByTopic, inputs, rightsMetadata(project.project));
+    // F4: tag so the server gates export/publish on this project's sign-off.
+    return { ...book, trustProjectId: project.project.id };
   };
 
   const onPublishToLibrary = () => {

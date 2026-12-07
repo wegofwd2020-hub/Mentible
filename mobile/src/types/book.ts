@@ -300,6 +300,10 @@ export interface Book {
   toc: StructuredTOC;
   createdAt: string;
   updatedAt: string;
+  // Set when this book was assembled from a trust project (ADR-037). Sent to the
+  // server as `project_id` so the approval gate (F4) can enforce sign-off. Never
+  // part of the book payload itself.
+  trustProjectId?: string;
   // Where this book came from. Absent ⇒ user-authored/imported (treated as
   // "user"). "bundled" marks a seeded default-library book (ADR-017).
   source?: BookSource;

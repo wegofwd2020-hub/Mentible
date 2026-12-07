@@ -35,6 +35,7 @@ from backend.src.export import compiler
 from backend.src.export import tasks as export_tasks
 from backend.src.export import trust as export_trust
 from backend.src.export.schemas import ExportJobStatusResponse, ExportSubmitResponse
+from backend.src.trust import publish_gate
 
 router = APIRouter(prefix="/api/v1", tags=["export"])
 log = get_logger("export")
@@ -76,12 +77,57 @@ def _filename(title: str, ext: str, *, suffix: str | None = None) -> str:
     return f"{base}.{ext}"
 
 
+async def _approval_gate(
+    request: Request, principal: Principal | None, raw: bytes, project_id: str | None
+):
+    """F4: a book sharing topics with a project the caller owns is compiled only when
+    that project is approved (see trust/publish_gate.py). Provenance comes from the
+    body's own topic ids, so omitting project_id does not skip it. Signed-in callers
+    only; anonymous export is not gated (residual, see publish_gate). Fails closed."""
+    if principal is None:
+        if project_id is not None:
+            return JSONResponse(
+                status_code=status.HTTP_401_UNAUTHORIZED, content={"detail": "sign in"}
+            )
+        return None
+    pool = getattr(request.app.state, "db", None)
+    if pool is None:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"detail": "approval check unavailable"},
+        )
+    if project_id is not None:
+        try:
+            uuid.UUID(project_id)
+        except ValueError:
+            return JSONResponse(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                content={"detail": "invalid project_id"},
+            )
+    try:
+        topic_ids = publish_gate.book_topic_ids(json.loads(raw))
+    except (ValueError, TypeError):
+        topic_ids = set()
+    denied = await publish_gate.check_publish(
+        pool,
+        sub=principal.sub,
+        email=principal.email,
+        topic_ids=topic_ids,
+        project_id=project_id,
+    )
+    if denied is None:
+        return None
+    code, body = denied
+    return JSONResponse(status_code=code, content=body)
+
+
 @router.post("/export", dependencies=[Depends(enforce_rate_limit)])
 async def export_book(
     request: Request,
     format: str = "epub",
     diagrams: bool = False,
     profile: str = "default",
+    project_id: str | None = None,
     principal: Principal | None = Depends(optional_user),
 ) -> Response:
     """Compile a book to an artifact. `format`=epub|pdf|docx; `diagrams`=true renders
@@ -133,6 +179,9 @@ async def export_book(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             content={"detail": "Book is too large to export."},
         )
+    denied = await _approval_gate(request, principal, raw, project_id)
+    if denied is not None:
+        return denied
 
     try:
         result = await compiler.compile_book(raw, fmt=fmt, diagrams=diagrams, profile=profile)
@@ -200,6 +249,7 @@ async def submit_export(
     format: str = "epub",
     diagrams: bool = False,
     profile: str = "default",
+    project_id: str | None = None,
     r: redis.Redis = Depends(get_redis),
     principal: Principal | None = Depends(optional_user),
 ) -> ExportSubmitResponse:
@@ -258,6 +308,10 @@ async def submit_export(
                 gate_feature = _export_gate_feature(fmt)
                 if not await has_feature(conn, account_id=account.id, feature=gate_feature):
                     raise feature_required(gate_feature)
+
+    denied = await _approval_gate(request, principal, raw, project_id)
+    if denied is not None:
+        return denied
 
     job_id = uuid.uuid4()
     await r.set(
