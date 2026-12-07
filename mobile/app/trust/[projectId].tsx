@@ -2024,13 +2024,13 @@ function TrustProjectDetailInner() {
         // from the version's generation_meta (else it shows the default provider).
         const formatLabel = DRAFT_FORMATS.find((f) => f.format === format)?.label ?? format;
         const meta = { ...rightsMetadata(project.project), format: formatLabel };
-        const book = artifactToBook(
+        const book = { ...(artifactToBook(
           v.content?.sections ?? [],
           project.project.title,
           inputs,
           meta,
           provenanceFromMeta(v.generation_meta),
-        );
+        )), trustProjectId: project.project.id };
         await saveBook(book); // Studio copy (kept)
         const { artifact: bytes } = await trackedExport(book, "epub", { diagrams: true, token: accessToken ?? undefined });
         let coverBytes: ArrayBuffer | undefined;
@@ -2077,13 +2077,13 @@ function TrustProjectDetailInner() {
         const v = await loadVersionContent(versionId);
         // Same fix as onAddToLibrary: the downloaded asset's title + filename use
         // the project/work name, not the format label; carry the real model.
-        const book = artifactToBook(
+        const book = { ...(artifactToBook(
           v.content?.sections ?? [],
           project.project.title,
           inputs,
           rightsMetadata(project.project),
           provenanceFromMeta(v.generation_meta),
-        );
+        )), trustProjectId: project.project.id };
         const res = await trackedExport(book, fmt, { diagrams: true, token: accessToken ?? undefined });
         await downloadArtifact(res.artifact, `${slug(project.project.title)}.${fmt}`, EXPORT_MIME[fmt]);
       } catch (e) {
@@ -2124,7 +2124,7 @@ function TrustProjectDetailInner() {
       try {
         const book = await assembleBook();
         await saveBook(book); // Studio copy (kept)
-        const { artifact: bytes } = await trackedExport(book, "epub", { diagrams: true, token: accessToken ?? undefined });
+        const { artifact: bytes } = await trackedExport(book, "epub", { diagrams: true, token: accessToken ?? undefined, assemble: true });
         let coverBytes: ArrayBuffer | undefined;
         try {
           coverBytes = (await exportBook(book, { format: "cover" })).artifact;
@@ -2150,7 +2150,7 @@ function TrustProjectDetailInner() {
     void (async () => {
       try {
         const book = await assembleBook();
-        const res = await trackedExport(book, fmt, { diagrams: true, token: accessToken ?? undefined });
+        const res = await trackedExport(book, fmt, { diagrams: true, token: accessToken ?? undefined, assemble: true });
         await downloadArtifact(
           res.artifact,
           `${slug(project.project.title)}.${fmt}`,

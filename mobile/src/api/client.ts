@@ -190,6 +190,9 @@ export interface ExportOptions {
   // Session token. Required for a trust-project book (it sends project_id): the
   // backend approval gate 401s "sign in" without it.
   token?: string;
+  // F4: the server builds the book from the project's approved versions and ignores
+  // the body's content. Trust whole-book exports only; needs token + project id.
+  assemble?: boolean;
   format?: "epub" | "pdf" | "cover" | "docx" | "pack"; // "cover" → a PNG thumbnail of the cover; "pack" → a zip Publish Pack (P2-6 Scope B)
   diagrams?: boolean;
   // Distribution-target profile — epub-family only. "kdp"
@@ -301,11 +304,13 @@ async function submitExportJob(
   diagrams: boolean,
   profile?: "default" | "kdp" | "epub2",
   token?: string,
+  assemble?: boolean,
 ): Promise<string> {
   const { wire, projectId } = splitTrustProject(book);
   const params = new URLSearchParams({ format, diagrams: String(diagrams) });
   if (profile) params.set("profile", profile);
   if (projectId) params.set("project_id", projectId);
+  if (assemble) params.set("assemble", "true");
   const res = await fetch(`${BASE_URL}/api/v1/export/jobs?${params.toString()}`, {
     method: "POST",
     headers: {
@@ -388,7 +393,7 @@ export async function exportBook(book: Book, opts: ExportOptions = {}): Promise<
   const format = opts.format ?? "epub";
   if (format === "cover") return exportCoverSync(book);
 
-  const jobId = await submitExportJob(book, format, opts.diagrams ?? false, opts.profile, opts.token);
+  const jobId = await submitExportJob(book, format, opts.diagrams ?? false, opts.profile, opts.token, opts.assemble);
   opts.onSubmitted?.(jobId);
   const job = await pollExportJob(jobId);
   if (job.status === "failed") {
