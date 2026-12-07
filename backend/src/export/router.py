@@ -166,7 +166,13 @@ async def _assembled_body(request: Request, principal: Principal | None, project
         return None, JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND, content={"detail": "project not found"}
         )
-    return json.dumps(book).encode(), None
+    raw = json.dumps(book).encode()
+    if len(raw) > _MAX_BODY_BYTES:
+        return None, JSONResponse(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            content={"detail": "Book is too large to export."},
+        )
+    return raw, None
 
 
 @router.post("/export", dependencies=[Depends(enforce_rate_limit)])

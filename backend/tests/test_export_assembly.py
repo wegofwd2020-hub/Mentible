@@ -150,3 +150,22 @@ async def test_rights_line_comes_from_project_not_client(client, monkeypatch):
     finally:
         _sign_out()
     assert seen["book"]["metadata"] == {"rights": "© 2026 Test Holder. All rights reserved."}
+
+
+async def test_assembled_book_over_size_cap_is_rejected(client, monkeypatch):
+    import backend.src.export.router as export_router_mod
+
+    _sign_in(monkeypatch, gate_results=[None])
+    _patch_project(monkeypatch)
+    monkeypatch.setattr(export_router_mod, "_MAX_BODY_BYTES", 200)
+    seen: dict = {}
+    _capture_compile(monkeypatch, seen)
+    try:
+        resp = await client.post(
+            f"/api/v1/export?format=epub&assemble=true&project_id={PROJECT_ID}",
+            content=json.dumps(TAMPERED),
+        )
+    finally:
+        _sign_out()
+    assert resp.status_code == 413
+    assert "book" not in seen
