@@ -244,11 +244,13 @@ export async function publishBook(
   token: string,
   diagrams = true,
 ): Promise<ExportJobStatus> {
+  const { wire, projectId } = splitTrustProject(book);
   const params = new URLSearchParams({ format, diagrams: String(diagrams) });
+  if (projectId) params.set("project_id", projectId);
   const res = await fetch(`${BASE_URL}/api/v1/library/${book.id}/publish?${params.toString()}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify(book),
+    body: JSON.stringify(wire),
   });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
@@ -283,18 +285,27 @@ export interface ExportJobStatus {
 // GET. Matches the backend's export_diagram_timeout ceiling.
 const EXPORT_POLL_TIMEOUT_MS = 1_200_000; // 20 min
 
+// F4: a trust-project book carries its project id so the server can enforce the
+// approval gate. It travels as the `project_id` query param, never in the body.
+function splitTrustProject(book: Book): { wire: Book; projectId?: string } {
+  const { trustProjectId, ...wire } = book;
+  return { wire: wire as Book, projectId: trustProjectId };
+}
+
 async function submitExportJob(
   book: Book,
   format: "epub" | "pdf" | "docx" | "pack",
   diagrams: boolean,
   profile?: "default" | "kdp" | "epub2",
 ): Promise<string> {
+  const { wire, projectId } = splitTrustProject(book);
   const params = new URLSearchParams({ format, diagrams: String(diagrams) });
   if (profile) params.set("profile", profile);
+  if (projectId) params.set("project_id", projectId);
   const res = await fetch(`${BASE_URL}/api/v1/export/jobs?${params.toString()}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(book),
+    body: JSON.stringify(wire),
   });
   if (!res.ok) {
     const body = await res.text().catch(() => "");

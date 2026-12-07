@@ -302,6 +302,13 @@ def _seed_topic_version(*, project_id: str, created_by_sub: str, cited: list[str
 
 @_managed_db
 def test_topic_version_reviewer_200_with_provenance_label(monkeypatch):
+    from unittest.mock import AsyncMock as _AM
+
+    from backend.src.trust import publish_gate as _pg
+
+    # Provenance-label test, not an approval test: approval is covered in
+    # test_trust_publish_gate.py. Stub the F4 check so the section is cut.
+    monkeypatch.setattr(_pg, "assert_topic_version_approved", _AM(return_value=None))
     owner_sub = f"o-{uuid.uuid4()}"
     owner_email = f"{owner_sub}@x.z"
     reviewer_email = f"rv-{uuid.uuid4()}@x.z"

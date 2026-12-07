@@ -66,7 +66,7 @@ from backend.src.derivatives.tts import (
     is_tts_available,
     synthesize_speech,
 )
-from backend.src.trust import topic_repo
+from backend.src.trust import publish_gate, topic_repo
 from backend.src.trust.access import ProjectAccessError, require_project_access
 
 router = APIRouter(prefix="/api/v1/derivatives", tags=["derivatives"])
@@ -173,6 +173,13 @@ async def _resolve_key_and_source(
             tv = await topic_repo.get_topic_version(conn, topic_version_id=body.topic_version_id)
             if tv is None:
                 raise HTTPException(status.HTTP_404_NOT_FOUND, "version not found")
+            # F4: a social derivative may only be cut from approved content.
+            try:
+                await publish_gate.assert_topic_version_approved(conn, topic_version_id=tv.id)
+            except publish_gate.TopicVersionNotApproved:
+                raise HTTPException(
+                    status.HTTP_409_CONFLICT, "this section is not approved yet"
+                ) from None
             sections = (tv.content or {}).get("sections", [])
             source_text = "\n\n".join(
                 f"{s.get('heading', '')}\n{s.get('body', '')}" for s in sections

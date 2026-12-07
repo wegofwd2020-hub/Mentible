@@ -35,6 +35,7 @@ from backend.src.library.commons_metadata import (
     missing_publish_fields,
     oversize_publish_fields,
 )
+from backend.src.trust import publish_gate
 
 router = APIRouter(prefix="/api/v1/library", tags=["library"])
 log = get_logger("library")
@@ -64,6 +65,7 @@ async def publish_book(
     background: BackgroundTasks,
     format: str = "epub",
     diagrams: bool = True,
+    project_id: str | None = None,
     r: redis.Redis = Depends(get_redis),
     principal: Principal = Depends(require_active_user),
 ) -> ExportSubmitResponse:
@@ -112,6 +114,20 @@ async def publish_book(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={"detail": too_big},
         )
+
+    # F4: a book that shares topics with a project the caller owns reaches Author
+    # Commons only when that project is approved. Checked before the ownership
+    # claim below, which writes a row.
+    denied = await publish_gate.check_publish(
+        db_pool,
+        sub=principal.sub,
+        email=principal.email,
+        topic_ids=publish_gate.book_topic_ids(book),
+        project_id=project_id,
+    )
+    if denied is not None:
+        code, body = denied
+        return JSONResponse(status_code=code, content=body)
 
     # Ownership: the first principal to publish a book_id claims it; nobody else
     # may (re)publish it thereafter (prevents overwriting another author's

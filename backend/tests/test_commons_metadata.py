@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from backend.main import app
 from backend.src.auth.deps import require_user
 from backend.src.auth.principal import Principal
@@ -152,3 +154,15 @@ def test_cover_thumb_size_cap():
     assert "coverThumb" in oversize_publish_fields(
         _book(metadata={"author": "A", "coverThumb": over})
     )
+
+
+@pytest.fixture(autouse=True)
+def _gate_allows(monkeypatch):
+    """The F4 approval gate has its own tests (test_trust_publish_gate.py). These
+    publish tests use bare fake DB connections, so let the gate pass here."""
+    from backend.src.trust import publish_gate
+
+    async def _allow(*a, **k):
+        return None
+
+    monkeypatch.setattr(publish_gate, "check_publish", _allow)
