@@ -62,7 +62,7 @@ const inputs = [{ id: "i" }];
 // Per-asset (no TOC) fixture — mirrors publish-prowall/publishbook.
 const perAssetProject = {
   project: {
-    project: { id: "p1", title: "Medicare", topic: null },
+    project: { id: "p1", title: "Medicare", topic: null, rights_holder: "Test Holder", rights_attested_at: "2026-01-01T00:00:00Z" },
     my_role: "owner",
     inputs,
     artifacts: [
@@ -82,7 +82,7 @@ const toc = {
 const topicStatus = [{ topic_id: "t1", status: "validated", latest_version_id: "tv1", version_no: 1 }];
 const wholeBookProject = {
   project: {
-    project: { id: "p1", title: "Stormwater", topic: null, toc },
+    project: { id: "p1", title: "Stormwater", topic: null, toc, rights_holder: "Test Holder", rights_attested_at: "2026-01-01T00:00:00Z" },
     my_role: "owner",
     artifacts: [{ artifact: { id: "art", title: "Guide", role: "cornerstone", format: "book" }, versions: [] }],
     inputs,
