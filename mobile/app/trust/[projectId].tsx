@@ -2032,7 +2032,7 @@ function TrustProjectDetailInner() {
           provenanceFromMeta(v.generation_meta),
         );
         await saveBook(book); // Studio copy (kept)
-        const { artifact: bytes } = await trackedExport(book, "epub", { diagrams: true });
+        const { artifact: bytes } = await trackedExport(book, "epub", { diagrams: true, token: accessToken ?? undefined });
         let coverBytes: ArrayBuffer | undefined;
         try {
           coverBytes = (await exportBook(book, { format: "cover" })).artifact;
@@ -2084,7 +2084,7 @@ function TrustProjectDetailInner() {
           rightsMetadata(project.project),
           provenanceFromMeta(v.generation_meta),
         );
-        const res = await trackedExport(book, fmt, { diagrams: true });
+        const res = await trackedExport(book, fmt, { diagrams: true, token: accessToken ?? undefined });
         await downloadArtifact(res.artifact, `${slug(project.project.title)}.${fmt}`, EXPORT_MIME[fmt]);
       } catch (e) {
         onDownloadError(e);
@@ -2124,7 +2124,7 @@ function TrustProjectDetailInner() {
       try {
         const book = await assembleBook();
         await saveBook(book); // Studio copy (kept)
-        const { artifact: bytes } = await trackedExport(book, "epub", { diagrams: true });
+        const { artifact: bytes } = await trackedExport(book, "epub", { diagrams: true, token: accessToken ?? undefined });
         let coverBytes: ArrayBuffer | undefined;
         try {
           coverBytes = (await exportBook(book, { format: "cover" })).artifact;
@@ -2150,7 +2150,7 @@ function TrustProjectDetailInner() {
     void (async () => {
       try {
         const book = await assembleBook();
-        const res = await trackedExport(book, fmt, { diagrams: true });
+        const res = await trackedExport(book, fmt, { diagrams: true, token: accessToken ?? undefined });
         await downloadArtifact(
           res.artifact,
           `${slug(project.project.title)}.${fmt}`,

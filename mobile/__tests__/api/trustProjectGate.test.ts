@@ -50,3 +50,17 @@ test("exportBook submit sends project_id for trust books", async () => {
   expect(url).toContain("project_id=proj-9");
   expect(JSON.parse(init.body as string)).not.toHaveProperty("trustProjectId");
 });
+
+test("exportBook submit sends the Bearer token for trust books", async () => {
+  await expect(
+    exportBook({ ...base, trustProjectId: "proj-9" }, { format: "epub", token: "tok-1" }),
+  ).rejects.toThrow();
+  const [, init] = mockFetch.mock.calls[0];
+  expect(init.headers).toMatchObject({ Authorization: "Bearer tok-1" });
+});
+
+test("exportBook submit without a token sends no Authorization header", async () => {
+  await expect(exportBook({ ...base, trustProjectId: "proj-9" }, { format: "epub" })).rejects.toThrow();
+  const [, init] = mockFetch.mock.calls[0];
+  expect(init.headers).not.toHaveProperty("Authorization");
+});

@@ -29,7 +29,7 @@ import type { Book } from "@/types/book";
 export async function trackedExport(
   book: Book,
   fmt: ExportFormat,
-  opts: { diagrams?: boolean } = {},
+  opts: { diagrams?: boolean; token?: string } = {},
 ): Promise<ExportedArtifact> {
   const sourceUpdatedAt = book.updatedAt;
   try {
@@ -37,6 +37,7 @@ export async function trackedExport(
     const result = await exportBook(payload, {
       format: fmt,
       diagrams: opts.diagrams,
+      token: opts.token,
       onSubmitted: (jobId) => {
         // Fire-and-forget: a failed status write must not fail the export.
         void setFormatStatus(book.id, fmt, {
