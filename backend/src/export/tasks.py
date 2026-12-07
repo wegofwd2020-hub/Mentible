@@ -44,6 +44,7 @@ from backend.src.core.log_redaction import get_logger
 from backend.src.export import compiler
 from backend.src.export import trust as export_trust
 from backend.src.library import artifact_store, commons_repo, commons_takedown, published_repo
+from backend.src.trust import publish_gate
 
 log = get_logger("export.tasks")
 
@@ -96,6 +97,7 @@ async def run_export(
     published_by_sub: str | None = None,
     db_pool: asyncpg.Pool | None = None,
     commons: dict | None = None,
+    recheck_args: dict | None = None,
 ) -> None:
     """Compile a book to an artifact off the request and record the result in Redis.
 
@@ -203,6 +205,22 @@ async def run_export(
                 )
         await _write_status(r, job_id, {"status": "failed", "error": "Could not compile the book."})
         return
+
+    # F4 compile-time re-check: approval can be withdrawn while the compile runs.
+    # Re-run the publish gate now; on denial store and publish nothing.
+    if recheck_args is not None:
+        denied = await publish_gate.check_publish(**recheck_args)
+        if denied is not None:
+            log.warning("export_approval_withdrawn_mid_compile", job_id=str(job_id), fmt=fmt)
+            await _write_status(
+                r,
+                job_id,
+                {
+                    "status": "failed",
+                    "error": "Approval was withdrawn during the export. Nothing was published.",
+                },
+            )
+            return
 
     # Store the artifact bytes for the download endpoint to stream.
     await r.set(

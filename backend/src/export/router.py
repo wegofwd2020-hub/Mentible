@@ -36,6 +36,8 @@ from backend.src.export import tasks as export_tasks
 from backend.src.export import trust as export_trust
 from backend.src.export.schemas import ExportJobStatusResponse, ExportSubmitResponse
 from backend.src.trust import publish_gate
+from backend.src.trust.access import ProjectAccessError, require_project_access
+from backend.src.trust.book_assembly import assemble_project_book
 
 router = APIRouter(prefix="/api/v1", tags=["export"])
 log = get_logger("export")
@@ -121,6 +123,52 @@ async def _approval_gate(
     return JSONResponse(status_code=code, content=body)
 
 
+async def _assembled_body(request: Request, principal: Principal | None, project_id: str | None):
+    """F4 server-side assembly (`assemble=true`). Returns (raw_bytes, error_response).
+
+    The compiled book is built from the project's own TOC and latest topic versions,
+    never from the client's body. Signed-in, project-owner-or-member only."""
+    if principal is None:
+        return None, JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED, content={"detail": "sign in"}
+        )
+    if project_id is None:
+        return None, JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content={"detail": "assemble requires project_id"},
+        )
+    try:
+        pid = uuid.UUID(project_id)
+    except ValueError:
+        return None, JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content={"detail": "invalid project_id"},
+        )
+    pool = getattr(request.app.state, "db", None)
+    if pool is None:
+        return None, JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"detail": "assembly unavailable"},
+        )
+    async with pool.acquire() as conn:
+        account = await accounts_repo.get_or_create_account(
+            conn, idp_sub=principal.sub, email=principal.email
+        )
+        try:
+            await require_project_access(conn, account_id=account.id, project_id=pid)
+        except ProjectAccessError:
+            return None, JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content={"detail": "no access to this project"},
+            )
+        book = await assemble_project_book(conn, project_id=pid)
+    if book is None:
+        return None, JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND, content={"detail": "project not found"}
+        )
+    return json.dumps(book).encode(), None
+
+
 @router.post("/export", dependencies=[Depends(enforce_rate_limit)])
 async def export_book(
     request: Request,
@@ -128,6 +176,7 @@ async def export_book(
     diagrams: bool = False,
     profile: str = "default",
     project_id: str | None = None,
+    assemble: bool = False,
     principal: Principal | None = Depends(optional_user),
 ) -> Response:
     """Compile a book to an artifact. `format`=epub|pdf|docx; `diagrams`=true renders
@@ -179,6 +228,10 @@ async def export_book(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             content={"detail": "Book is too large to export."},
         )
+    if assemble:
+        raw, error = await _assembled_body(request, principal, project_id)
+        if error is not None:
+            return error
     denied = await _approval_gate(request, principal, raw, project_id)
     if denied is not None:
         return denied
@@ -196,6 +249,11 @@ async def export_book(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={"detail": "Could not compile the book."},
         )
+    # F4 compile-time re-check: approval may have been withdrawn while compiling.
+    # Nothing leaves the server unless it still passes the gate.
+    recheck_denied = await _approval_gate(request, principal, raw, project_id)
+    if recheck_denied is not None:
+        return recheck_denied
 
     headers = {
         "Content-Disposition": (
@@ -250,6 +308,7 @@ async def submit_export(
     diagrams: bool = False,
     profile: str = "default",
     project_id: str | None = None,
+    assemble: bool = False,
     r: redis.Redis = Depends(get_redis),
     principal: Principal | None = Depends(optional_user),
 ) -> ExportSubmitResponse:
@@ -284,6 +343,10 @@ async def submit_export(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             content={"detail": "Book is too large to export."},
         )
+    if assemble:
+        raw, error = await _assembled_body(request, principal, project_id)
+        if error is not None:
+            return error
     # Reject obvious bad input up front (mirrors the sync path's early 422) so the
     # client learns immediately instead of by polling a failed job.
     try:
@@ -313,6 +376,23 @@ async def submit_export(
     if denied is not None:
         return denied
 
+    # F4 compile-time re-check args: the worker re-runs the same gate after the
+    # compile, before it stores or publishes anything. Signed-in callers only.
+    recheck_args = None
+    pool = getattr(request.app.state, "db", None)
+    if principal is not None and pool is not None:
+        try:
+            topic_ids = publish_gate.book_topic_ids(json.loads(raw))
+        except (ValueError, TypeError):
+            topic_ids = set()
+        recheck_args = {
+            "pool": pool,
+            "sub": principal.sub,
+            "email": principal.email,
+            "topic_ids": topic_ids,
+            "project_id": project_id,
+        }
+
     job_id = uuid.uuid4()
     await r.set(
         export_tasks.export_status_key(job_id),
@@ -327,6 +407,7 @@ async def submit_export(
         diagrams=diagrams,
         profile=profile,
         redis_client=r,
+        recheck_args=recheck_args,
     )
     log.info("export_submitted", job_id=str(job_id), fmt=fmt, diagrams=diagrams, bytes=len(raw))
     return ExportSubmitResponse(job_id=job_id, status="queued")
