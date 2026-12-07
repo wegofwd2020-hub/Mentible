@@ -244,30 +244,23 @@ async def test_assert_book_publishable_enforces_owned_overlapping_project(monkey
     async def _none(conn, *, account_id):
         return []
 
-    monkeypatch.setattr(publish_gate.project_repo, "list_member_projects", _none)
     with pytest.raises(PublishNotApproved):
         await publish_gate.assert_book_publishable(None, account_id=uuid.uuid4(), topic_ids={"t2"})
     # No overlap with any owned project: not gated.
     await publish_gate.assert_book_publishable(None, account_id=uuid.uuid4(), topic_ids={"nope"})
 
 
-async def test_assert_book_publishable_enforces_member_project(monkeypatch):
-    """A reviewer's member project counts too: access-based, not ownership-only."""
+async def test_assert_book_publishable_ignores_member_projects(monkeypatch):
+    """Overlap check is owned-only: an unapproved project the caller merely reviews
+    must not block an unrelated publish. Members are enforced via explicit project_id."""
     unapproved = uuid.uuid4()
     member_proj = SimpleNamespace(id=uuid.uuid4(), toc={"subjects": [{"units": [{"id": "m1"}]}]})
 
     async def _owned(conn, *, owner_account_id):
         return []
 
-    async def _member(conn, *, account_id):
-        return [member_proj]
-
-    monkeypatch.setattr(publish_gate.project_repo, "list_projects", _owned)
-    monkeypatch.setattr(publish_gate.project_repo, "list_member_projects", _member)
     _patch_project(
         monkeypatch, versions=[_tv(unapproved, "m1", 1)], approved=set(), toc=member_proj.toc
     )
     monkeypatch.setattr(publish_gate.project_repo, "list_projects", _owned)
-    monkeypatch.setattr(publish_gate.project_repo, "list_member_projects", _member)
-    with pytest.raises(PublishNotApproved):
-        await publish_gate.assert_book_publishable(None, account_id=uuid.uuid4(), topic_ids={"m1"})
+    await publish_gate.assert_book_publishable(None, account_id=uuid.uuid4(), topic_ids={"m1"})

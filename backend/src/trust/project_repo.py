@@ -19,9 +19,6 @@ _P = (
 _I = "id, project_id, kind, title, content, source_ref, storage_path, content_hash, created_at"
 
 
-_P_QUALIFIED = ", ".join(f"p.{c.strip()}" for c in _P.split(","))
-
-
 def _project(r) -> Project:
     return Project(
         **{
@@ -112,17 +109,6 @@ async def create_project(
 async def get_project(conn, *, project_id) -> Project | None:
     r = await conn.fetchrow(f"SELECT {_P} FROM project WHERE id = $1", project_id)
     return _project(r) if r else None
-
-
-async def list_member_projects(conn, *, account_id) -> list[Project]:
-    """Projects this account holds a reviewer membership on (not owned)."""
-    rows = await conn.fetch(
-        f"SELECT {_P_QUALIFIED} FROM project p "
-        "JOIN project_membership pm ON pm.project_id = p.id "
-        "WHERE pm.account_id = $1 ORDER BY p.created_at DESC, p.id DESC",
-        account_id,
-    )
-    return [_project(r) for r in rows]
 
 
 async def list_projects(conn, *, owner_account_id) -> list[Project]:
