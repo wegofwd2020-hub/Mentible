@@ -108,16 +108,15 @@ async def assert_book_publishable(conn, *, account_id, topic_ids: set[str]) -> N
     """Enforce approval for every project the caller OWNS whose TOC shares a topic id
     with the book. Needs no client flag: provenance comes from the book's own topic ids.
 
+    Covers owned AND member projects (access-based, not ownership-only).
     Residual: a caller who rewrites unit ids (in the TOC and the content map) evades the
     overlap match. Closing that needs server-side book assembly from approved versions.
     """
     if not topic_ids:
         return
-    # Owned projects only. Member projects are enforced via an explicit project_id
-    # (check_publish). Overlap across memberships would let a reviewer's unapproved
-    # project block a member's unrelated publish.
     owned = await project_repo.list_projects(conn, owner_account_id=account_id)
-    for project in owned:
+    member = await project_repo.list_member_projects(conn, account_id=account_id)
+    for project in owned + member:
         if topic_ids & set(toc_topic_ids(project.toc)):
             await assert_project_publishable(conn, account_id=account_id, project_id=project.id)
 
