@@ -75,10 +75,11 @@ function rightsMetadata(project: ProjectView): BookMetadata | undefined {
 
 // Export and publish are blocked until the owner names a rights holder, so no
 // book ships with a blank Rights line (EPUB dc:rights, colophon).
+class RightsHolderMissingError extends Error {}
 const RIGHTS_REQUIRED_MESSAGE =
-  "Add a rights holder in the Rights section before exporting or publishing.";
+  "The Rights holder for this project is empty. Enter it in the Rights section, then try again.";
 function assertRightsHolder(project: ProjectView): void {
-  if (!project.rights_holder?.trim()) throw new Error(RIGHTS_REQUIRED_MESSAGE);
+  if (!project.rights_holder?.trim()) throw new RightsHolderMissingError(RIGHTS_REQUIRED_MESSAGE);
 }
 
 function BookGenSurface({ job, styles }: { job: GenerationJob; styles: Styles }) {
@@ -2045,7 +2046,7 @@ function TrustProjectDetailInner() {
           onDownloadError(e);
           return;
         }
-        Alert.alert("Couldn't add", e instanceof ApiError ? e.userMessage() : "Please try again.");
+        Alert.alert("Couldn't add", e instanceof ApiError ? e.userMessage() : e instanceof RightsHolderMissingError ? e.message : "Please try again.");
       } finally {
         setPubBusy(null);
       }
@@ -2061,7 +2062,7 @@ function TrustProjectDetailInner() {
       Alert.alert("Upgrade to Pro", "Downloading EPUB/PDF/Word is a Pro feature. Upgrade to Pro to download.");
       return;
     }
-    Alert.alert("Couldn't download", e instanceof ApiError ? e.userMessage() : "Please try again.");
+    Alert.alert("Couldn't download", e instanceof ApiError ? e.userMessage() : e instanceof RightsHolderMissingError ? e.message : "Please try again.");
   };
 
   const onUpgrade = () => {
@@ -2137,7 +2138,7 @@ function TrustProjectDetailInner() {
           onDownloadError(e);
           return;
         }
-        Alert.alert("Couldn't add", e instanceof ApiError ? e.userMessage() : "Please try again.");
+        Alert.alert("Couldn't add", e instanceof ApiError ? e.userMessage() : e instanceof RightsHolderMissingError ? e.message : "Please try again.");
       } finally {
         setPubBusy(null);
       }
