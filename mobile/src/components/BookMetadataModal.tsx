@@ -192,34 +192,38 @@ export function BookMetadataModal({
     <View style={styles.overlay} pointerEvents="box-none">
       <View style={styles.scrim} pointerEvents="none" />
       <View style={styles.sidebar}>
-        {coverUri ? (
-          <View style={styles.coverWrap}>
-            <BookCover title={rows.name} size="large" coverUri={coverUri} />
-          </View>
-        ) : null}
-        <Text style={styles.title} numberOfLines={3}>
-          {rows.name}
-        </Text>
-        <ExportStatusPills status={exportStatus} published={published} />
-        {loading ? (
-          <View style={styles.loading}>
-            <ActivityIndicator color={theme.primary} />
-          </View>
-        ) : (
-          <ScrollView style={styles.rows} contentContainerStyle={styles.rowsContent}>
-            <Row styles={styles} label="Date Released" value={rows.released} />
-            {rows.format ? <Row styles={styles} label="Format" value={rows.format} /> : null}
-            <Row styles={styles} label="Model Used" value={rows.model} />
-            <Row styles={styles} label="Level" value={rows.level} />
-            <Row styles={styles} label="Depth" value={rows.depth} />
-            <Row styles={styles} label="Type of Diagrams" value={rows.diagrams} />
-            <Row styles={styles} label="Pages (target)" value={rows.pages} />
-            <Row styles={styles} label="Reviewed By" value={rows.reviewedBy} />
-            <Row styles={styles} label="Reviewed On" value={rows.reviewedOn} />
-            {rows.description ? <Row styles={styles} label="Description" value={rows.description} /> : null}
-            {rows.tags ? <Row styles={styles} label="Tags" value={rows.tags} /> : null}
-          </ScrollView>
-        )}
+        {/* The upper panel (cover, title, status, metadata) scrolls as one body, so a
+            short window still reaches every row. The footer keeps its own capped scroll. */}
+        <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>
+          {coverUri ? (
+            <View style={styles.coverWrap}>
+              <BookCover title={rows.name} size="large" coverUri={coverUri} />
+            </View>
+          ) : null}
+          <Text style={styles.title} numberOfLines={3}>
+            {rows.name}
+          </Text>
+          <ExportStatusPills status={exportStatus} published={published} />
+          {loading ? (
+            <View style={styles.loading}>
+              <ActivityIndicator color={theme.primary} />
+            </View>
+          ) : (
+            <View style={styles.rowsContent}>
+              <Row styles={styles} label="Date Released" value={rows.released} />
+              {rows.format ? <Row styles={styles} label="Format" value={rows.format} /> : null}
+              <Row styles={styles} label="Model Used" value={rows.model} />
+              <Row styles={styles} label="Level" value={rows.level} />
+              <Row styles={styles} label="Depth" value={rows.depth} />
+              <Row styles={styles} label="Type of Diagrams" value={rows.diagrams} />
+              <Row styles={styles} label="Pages (target)" value={rows.pages} />
+              <Row styles={styles} label="Reviewed By" value={rows.reviewedBy} />
+              <Row styles={styles} label="Reviewed On" value={rows.reviewedOn} />
+              {rows.description ? <Row styles={styles} label="Description" value={rows.description} /> : null}
+              {rows.tags ? <Row styles={styles} label="Tags" value={rows.tags} /> : null}
+            </View>
+          )}
+        </ScrollView>
         <ScrollView style={styles.footerScroll} contentContainerStyle={styles.footer}>
           {publishBookId && book ? (
             // EPUB/PDF exports sit beside Publish: Publish is gated on an
@@ -302,8 +306,10 @@ const makeStyles = (c: Palette) => ({
   },
   title: { fontSize: typography.sizeLg, fontWeight: "700" as const, color: c.text },
   loading: { paddingVertical: spacing.xl, alignItems: "center" as const },
-  // Floor: after an export the footer grows; the metadata must never collapse.
-  rows: { flex: 1, minHeight: 120 },
+  // The upper body takes the remaining height and may shrink to 0 on a short window;
+  // it scrolls instead of pushing rows out of the panel.
+  body: { flex: 1, minHeight: 0 },
+  bodyContent: { gap: spacing.md, paddingBottom: spacing.sm },
   // Cap the footer so tall export status can scroll instead of squeezing rows.
   footerScroll: { flexGrow: 0, maxHeight: "45%" as const },
   rowsContent: { gap: spacing.sm },
