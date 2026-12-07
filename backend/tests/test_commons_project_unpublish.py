@@ -94,5 +94,14 @@ async def test_upsert_publish_records_the_trust_project_on_insert_and_update():
     )
     sql, args = conn.fetch_calls[0]
     assert "project_id" in sql
-    assert "project_id   = EXCLUDED.project_id" in sql
+    assert "COALESCE(EXCLUDED.project_id, author_commons_entry.project_id)" in sql
     assert args[-1] == pid
+
+
+def test_republish_without_project_keeps_existing_link():
+    """Review finding: a republish with no project link must not clear the stored one,
+    or a later approval withdrawal would stop unpublishing the listing (fail-open)."""
+    import inspect
+
+    src = inspect.getsource(commons_repo.upsert_publish)
+    assert "COALESCE(EXCLUDED.project_id, author_commons_entry.project_id)" in src

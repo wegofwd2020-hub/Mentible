@@ -86,7 +86,8 @@ async def upsert_publish(
             account_name = EXCLUDED.account_name,
             cover_svg    = EXCLUDED.cover_svg,
             cover_thumb  = EXCLUDED.cover_thumb,
-            project_id   = EXCLUDED.project_id,
+            # A republish without a project link keeps the existing one.
+            project_id   = COALESCE(EXCLUDED.project_id, author_commons_entry.project_id),
             description  = EXCLUDED.description,
             language     = EXCLUDED.language,
             formats      = ARRAY(

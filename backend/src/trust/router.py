@@ -484,7 +484,11 @@ async def delete_project(
     # The cascade removes the rows, not the audio files, so collect the paths first and
     # delete the files after the rows are gone.
     upload_paths = await project_repo.list_upload_storage_paths(conn, project_id=project_id)
-    await project_repo.delete_project(conn, project_id=project_id)
+    # Hide the project's Commons listings in the same transaction as the delete, so no
+    # live listing outlives the project it was published from.
+    async with conn.transaction():
+        await commons_repo.unpublish_project_listings(conn, project_id=project_id)
+        await project_repo.delete_project(conn, project_id=project_id)
     for path in upload_paths:
         _remove_audio_file(path)
 
@@ -1871,17 +1875,20 @@ async def withdraw_version_approval(
     await _require_role(conn, account, project_id, allow=("owner", "reviewer"))
     # SME model: owner + reviewer both withdraw as themselves → expert_self.
     recorded_via = "expert_self"
-    ap = await approval_repo.withdraw_approval(
-        conn,
-        version_id=version_id,
-        recorded_by_sub=principal.sub,
-        recorded_via=recorded_via,
-        note=body.note,
-    )
-    if ap is None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "version is not currently approved")
-    # F4 item 1: a withdrawn approval unpublishes the project's live Commons listings.
-    await commons_repo.unpublish_project_listings(conn, project_id=project_id)
+    # Withdraw and unpublish commit together: a failure must not leave the approval
+    # withdrawn while its listing stays live.
+    async with conn.transaction():
+        ap = await approval_repo.withdraw_approval(
+            conn,
+            version_id=version_id,
+            recorded_by_sub=principal.sub,
+            recorded_via=recorded_via,
+            note=body.note,
+        )
+        if ap is None:
+            raise HTTPException(status.HTTP_409_CONFLICT, "version is not currently approved")
+        # F4 item 1: a withdrawn approval unpublishes the project's live Commons listings.
+        await commons_repo.unpublish_project_listings(conn, project_id=project_id)
     return schemas.ApprovalOut(
         id=str(ap.id),
         version_id=str(ap.version_id),
@@ -1973,17 +1980,20 @@ async def withdraw_topic_version_approval(
     await _require_role(conn, account, project_id, allow=("owner", "reviewer"))
     # SME model: owner + reviewer both withdraw as themselves → expert_self.
     recorded_via = "expert_self"
-    ap = await topic_approval_repo.withdraw_topic_approval(
-        conn,
-        topic_version_id=topic_version_id,
-        recorded_by_sub=principal.sub,
-        recorded_via=recorded_via,
-        note=body.note,
-    )
-    if ap is None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "topic version is not currently approved")
-    # F4 item 1: a withdrawn approval unpublishes the project's live Commons listings.
-    await commons_repo.unpublish_project_listings(conn, project_id=project_id)
+    # Withdraw and unpublish commit together: a failure must not leave the approval
+    # withdrawn while its listing stays live.
+    async with conn.transaction():
+        ap = await topic_approval_repo.withdraw_topic_approval(
+            conn,
+            topic_version_id=topic_version_id,
+            recorded_by_sub=principal.sub,
+            recorded_via=recorded_via,
+            note=body.note,
+        )
+        if ap is None:
+            raise HTTPException(status.HTTP_409_CONFLICT, "topic version is not currently approved")
+        # F4 item 1: a withdrawn approval unpublishes the project's live Commons listings.
+        await commons_repo.unpublish_project_listings(conn, project_id=project_id)
     return schemas.TopicApprovalOut(
         id=str(ap.id),
         topic_version_id=str(ap.topic_version_id),
