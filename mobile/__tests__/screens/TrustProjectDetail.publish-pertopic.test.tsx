@@ -75,7 +75,7 @@ const base = (opts: { withToc?: boolean; role?: string; bookValidated?: boolean 
   const withToc = opts.withToc ?? true;
   return {
     project: {
-      project: { id: "p1", title: "Stormwater", topic: null, toc: withToc ? toc : undefined },
+      project: { id: "p1", title: "Stormwater", topic: null, toc: withToc ? toc : undefined, rights_holder: "Test Holder", rights_attested_at: "2026-01-01T00:00:00Z" },
       my_role: opts.role ?? "owner",
       artifacts: [{ artifact: { id: "art", title: "Guide", role: "cornerstone", format: "book" }, versions: [] }],
       inputs: sourceInputs,

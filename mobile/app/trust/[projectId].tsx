@@ -73,6 +73,14 @@ function rightsMetadata(project: ProjectView): BookMetadata | undefined {
   return { rights: `© ${year} ${project.rights_holder}. All rights reserved.` };
 }
 
+// Export and publish are blocked until the owner names a rights holder, so no
+// book ships with a blank Rights line (EPUB dc:rights, colophon).
+const RIGHTS_REQUIRED_MESSAGE =
+  "Add a rights holder in the Rights section before exporting or publishing.";
+function assertRightsHolder(project: ProjectView): void {
+  if (!project.rights_holder?.trim()) throw new Error(RIGHTS_REQUIRED_MESSAGE);
+}
+
 function BookGenSurface({ job, styles }: { job: GenerationJob; styles: Styles }) {
   if (job.status === "queued") {
     return <Text style={styles.genHint}>Starting…</Text>;
@@ -1990,7 +1998,7 @@ function TrustProjectDetailInner() {
     setPubBusy(`${versionId}:${fmt}`);
     void (async () => {
       try {
-        const v = await loadVersionContent(versionId);
+                const v = await loadVersionContent(versionId);
         const text = fmt === "markdown"
           ? sectionsToMarkdown(v.content?.sections, title)
           : sectionsToPlainText(v.content?.sections, title);
@@ -2008,6 +2016,7 @@ function TrustProjectDetailInner() {
     setPubBusy(`${versionId}:lib`);
     void (async () => {
       try {
+        assertRightsHolder(project.project);
         const v = await loadVersionContent(versionId);
         // Title = the project/work name (e.g. "Tholkapiam"), NOT the format label.
         // The format ("Long-form essay") becomes metadata; the real model comes
@@ -2063,6 +2072,7 @@ function TrustProjectDetailInner() {
     setPubBusy(`${versionId}:${fmt}`);
     void (async () => {
       try {
+        assertRightsHolder(project.project);
         const v = await loadVersionContent(versionId);
         // Same fix as onAddToLibrary: the downloaded asset's title + filename use
         // the project/work name, not the format label; carry the real model.
@@ -2089,6 +2099,7 @@ function TrustProjectDetailInner() {
   // mirroring how the whole-book handlers share loadVersionContent + a Book.
   const assembleBook = async (): Promise<Book> => {
     if (!accessToken) throw new Error("Not signed in");
+    assertRightsHolder(project.project);
     const toc = project.project.toc ?? { subjects: [] };
     const statusByTopic = new Map((project.topic_status ?? []).map((s) => [s.topic_id, s]));
     const sectionsByTopic = new Map<string, DraftSection[]>();
