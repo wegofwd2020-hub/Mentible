@@ -228,3 +228,15 @@ async def test_language_too_long_is_422(client, monkeypatch):
 async def test_language_not_a_tag_is_422(client, monkeypatch):
     resp, seen = await _post_publish(client, monkeypatch, {"language": "not a tag!"})
     assert resp.status_code == 422 and seen == []
+
+
+@pytest.fixture(autouse=True)
+def _gate_allows(monkeypatch):
+    """The F4 approval gate has its own tests (test_trust_publish_gate.py). These
+    publish tests use bare fake DB connections, so let the gate pass here."""
+    from backend.src.trust import publish_gate
+
+    async def _allow(*a, **k):
+        return None
+
+    monkeypatch.setattr(publish_gate, "check_publish", _allow)
