@@ -160,6 +160,9 @@ async def publish_book(
         "cover_thumb": metadata.get("coverThumb"),
         # One publish = EPUB + PDF: only the EPUB bumps the catalog version.
         "bump_version": fmt == "epub",
+        # F4 item 1: the listing remembers its trust project, so a withdrawn approval
+        # can unpublish it. None for a book that is not from a trust project.
+        "project_id": project_id,
     }
 
     job_id = uuid.uuid4()

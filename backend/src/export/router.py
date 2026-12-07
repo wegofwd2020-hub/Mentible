@@ -195,6 +195,10 @@ async def export_book(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={"detail": "format must be 'epub', 'pdf', 'docx' or 'pack'."},
         )
+    # F4 item 2: a book export needs a signed-in caller. The cover thumbnail is a UI
+    # asset and stays open to everyone.
+    if fmt != "cover" and principal is None:
+        return JSONResponse(status_code=status.HTTP_401_UNAUTHORIZED, content={"detail": "sign in"})
     if profile not in ("default", "kdp", "epub2"):
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -330,6 +334,9 @@ async def submit_export(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={"detail": "format must be 'epub', 'pdf', 'docx' or 'pack'."},
         )
+    # F4 item 2: exports need a signed-in caller (see export_book).
+    if principal is None:
+        return JSONResponse(status_code=status.HTTP_401_UNAUTHORIZED, content={"detail": "sign in"})
     if profile not in ("default", "kdp", "epub2"):
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
