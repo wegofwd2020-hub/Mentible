@@ -93,6 +93,8 @@ async def test_upsert_publish_records_the_trust_project_on_insert_and_update():
         project_id=pid,
     )
     sql, args = conn.fetch_calls[0]
+    # Regression: a Python-style comment in the SQL string is a syntax error in Postgres.
+    assert not any(line.lstrip().startswith("#") for line in sql.splitlines())
     assert "project_id" in sql
     assert "COALESCE(EXCLUDED.project_id, author_commons_entry.project_id)" in sql
     assert args[-1] == pid

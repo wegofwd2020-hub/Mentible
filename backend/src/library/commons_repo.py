@@ -72,6 +72,7 @@ async def upsert_publish(
     """Create or update the catalog row, set it live, and add `fmt` to formats.
     `version` increments on conflict only when `bump_version`. `owner_sub` is never
     changed on conflict. `cover_thumb` is the shelf thumbnail (a JPEG data URI)."""
+    # project_id: a republish without a project link keeps the stored one (COALESCE).
     r = await conn.fetchrow(
         """
         INSERT INTO author_commons_entry
@@ -86,7 +87,6 @@ async def upsert_publish(
             account_name = EXCLUDED.account_name,
             cover_svg    = EXCLUDED.cover_svg,
             cover_thumb  = EXCLUDED.cover_thumb,
-            # A republish without a project link keeps the existing one.
             project_id   = COALESCE(EXCLUDED.project_id, author_commons_entry.project_id),
             description  = EXCLUDED.description,
             language     = EXCLUDED.language,
