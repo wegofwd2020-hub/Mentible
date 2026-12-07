@@ -10,6 +10,9 @@ jest.mock("@/api/client", () => ({
   ApiError: class ApiError extends Error {},
   exportBook: jest.fn(),
 }));
+jest.mock("@/auth/AuthProvider", () => ({
+  useAuth: () => ({ accessToken: "test-token", status: "signed-in" }),
+}));
 jest.mock("@/storage/epubLibrary", () => ({ downloadArtifact: jest.fn() }));
 jest.mock("@/storage/mediaStore", () => ({
   resolveFigureDataUrls: jest.fn(async () => new Map()),

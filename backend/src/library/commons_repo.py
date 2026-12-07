@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -66,6 +67,7 @@ async def upsert_publish(
     fmt: str,
     bump_version: bool,
     cover_thumb: str | None = None,
+    project_id: uuid.UUID | str | None = None,
 ) -> CommonsEntry:
     """Create or update the catalog row, set it live, and add `fmt` to formats.
     `version` increments on conflict only when `bump_version`. `owner_sub` is never
@@ -75,15 +77,16 @@ async def upsert_publish(
         INSERT INTO author_commons_entry
             (book_id, owner_sub, title, author_name, account_name, version,
              published_at, cover_svg, description, language, formats, status, updated_at,
-             cover_thumb)
+             cover_thumb, project_id)
         VALUES ($1, $2, $3, $4, $5, 1, now(), $6, $7, $8, ARRAY[$9::text], 'live', now(),
-                $11)
+                $11, $12)
         ON CONFLICT (book_id) DO UPDATE SET
             title        = EXCLUDED.title,
             author_name  = EXCLUDED.author_name,
             account_name = EXCLUDED.account_name,
             cover_svg    = EXCLUDED.cover_svg,
             cover_thumb  = EXCLUDED.cover_thumb,
+            project_id   = EXCLUDED.project_id,
             description  = EXCLUDED.description,
             language     = EXCLUDED.language,
             formats      = ARRAY(
@@ -108,6 +111,7 @@ async def upsert_publish(
         fmt,
         bump_version,
         cover_thumb,
+        project_id,
     )
     if r is None:
         # The conflict row was locked by an operator (flagged or removed): no catalog write.
@@ -185,3 +189,24 @@ async def list_live(
     total = await conn.fetchval(_COUNT_LIVE, pattern, language)
     rows = await conn.fetch(_LIST_LIVE, pattern, language, limit, offset)
     return [_row(r) for r in rows], total
+
+
+async def unpublish_project_listings(conn: asyncpg.Connection, *, project_id) -> list[str]:
+    """F4 item 1: hide every live listing published from this trust project, and drop its
+    downloadable artifacts. Hidden (not removed): the owner may republish after
+    re-approval. Operator flags and removals are untouched. Returns the hidden book ids."""
+    rows = await conn.fetch(
+        """
+        UPDATE author_commons_entry
+           SET status = 'hidden', updated_at = now()
+         WHERE project_id = $1 AND status = 'live'
+        RETURNING book_id
+        """,
+        project_id,
+    )
+    book_ids = [r["book_id"] for r in rows]
+    if book_ids:
+        await conn.execute(
+            "DELETE FROM published_artifact WHERE book_id = ANY($1::text[])", book_ids
+        )
+    return book_ids

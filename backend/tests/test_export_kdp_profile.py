@@ -17,6 +17,18 @@ import pytest
 
 from backend.src.export import compiler
 
+
+@pytest.fixture(autouse=True)
+def _signed_in_caller(monkeypatch):
+    """F4 item 2: exports need a signed-in caller. These tests cover export behaviour,
+    not auth, so every test runs as a signed-in author with the publish gate open."""
+    from backend.tests.test_export_approval_recheck import _sign_in, _sign_out
+
+    _sign_in(monkeypatch, gate_results=[None])
+    yield
+    _sign_out()
+
+
 # A minimal book — the HTTP-layer profile-rejection tests below all 422 before
 # the body is even parsed, so this just needs to be valid JSON.
 _BOOK = {

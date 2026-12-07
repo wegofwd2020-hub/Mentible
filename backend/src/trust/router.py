@@ -26,6 +26,7 @@ from ..core.rate_limit import enforce_rate_limit
 from ..core.redis_dep import get_redis
 from ..db.deps import get_conn
 from ..generate.tasks import _byok_redis_key, _write_status
+from ..library import commons_repo
 from . import (
     approval_repo,
     artifact_repo,
@@ -1879,6 +1880,8 @@ async def withdraw_version_approval(
     )
     if ap is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "version is not currently approved")
+    # F4 item 1: a withdrawn approval unpublishes the project's live Commons listings.
+    await commons_repo.unpublish_project_listings(conn, project_id=project_id)
     return schemas.ApprovalOut(
         id=str(ap.id),
         version_id=str(ap.version_id),
@@ -1979,6 +1982,8 @@ async def withdraw_topic_version_approval(
     )
     if ap is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "topic version is not currently approved")
+    # F4 item 1: a withdrawn approval unpublishes the project's live Commons listings.
+    await commons_repo.unpublish_project_listings(conn, project_id=project_id)
     return schemas.TopicApprovalOut(
         id=str(ap.id),
         topic_version_id=str(ap.topic_version_id),

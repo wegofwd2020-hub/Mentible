@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { ApiError, exportBook } from "@/api/client";
+import { useAuth } from "@/auth/AuthProvider";
 import { buildCompilePayload } from "@/lib/compilePayload";
 import { trackedExport } from "@/lib/trackedExport";
 import { downloadArtifact } from "@/storage/epubLibrary";
@@ -28,13 +29,14 @@ export function CheckoutButton({ book, onDone }: { book: Book; onDone?: () => vo
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const [state, setState] = useState<State>({ kind: "idle" });
+  const { accessToken } = useAuth();
 
   // Compile a fresh artifact WITH diagrams (Mermaid→SVG) and hand it to the
   // user — same for both formats, so the checked-out book always has its images.
   const checkout = async (fmt: "epub" | "pdf") => {
     setState({ kind: "working", fmt });
     try {
-      const { artifact, trust } = await trackedExport(book, fmt, { diagrams: true });
+      const { artifact, trust } = await trackedExport(book, fmt, { diagrams: true, token: accessToken ?? undefined });
       const mime = fmt === "pdf" ? "application/pdf" : "application/epub+zip";
       const res = await downloadArtifact(artifact, `${slug(book.title)}.${fmt}`, mime);
       const label = fmt.toUpperCase();
@@ -65,6 +67,7 @@ export function CheckoutButton({ book, onDone }: { book: Book; onDone?: () => vo
       // "epub" — the kdp profile is still EPUB-based, so narration audio belongs.
       const payload = await buildCompilePayload(book, "epub");
       const { artifact, trust } = await exportBook(payload, {
+        token: accessToken ?? undefined,
         format: "epub",
         diagrams: true,
         profile: "kdp",
@@ -91,7 +94,7 @@ export function CheckoutButton({ book, onDone }: { book: Book; onDone?: () => vo
     try {
       // "pack" — the Publish Pack's KDP-EPUB is EPUB-based, so narration audio belongs.
       const payload = await buildCompilePayload(book, "pack");
-      const { artifact, trust } = await exportBook(payload, { format: "pack", diagrams: true });
+      const { artifact, trust } = await exportBook(payload, { format: "pack", diagrams: true, token: accessToken ?? undefined });
       const res = await downloadArtifact(
         artifact,
         `${slug(book.title)}-publish-pack.zip`,
@@ -122,6 +125,7 @@ export function CheckoutButton({ book, onDone }: { book: Book; onDone?: () => vo
       // <audio> for this target (EPUB 2 can't carry <audio>).
       const payload = await buildCompilePayload(book, "epub2");
       const { artifact, trust } = await exportBook(payload, {
+        token: accessToken ?? undefined,
         format: "epub",
         diagrams: true,
         profile: "epub2",
