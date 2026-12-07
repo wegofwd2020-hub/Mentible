@@ -1363,7 +1363,7 @@ function PublishPanel({
           <TextInput
             style={styles.inviteInput}
             accessibilityLabel="Rights holder"
-            placeholder="Rights holder (optional)"
+            placeholder="Rights holder [not optional]"
             placeholderTextColor={theme.textMuted}
             value={rightsHolderDraft}
             onChangeText={setRightsHolderDraft}
