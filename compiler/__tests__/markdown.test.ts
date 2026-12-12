@@ -99,3 +99,51 @@ describe("renderMarkdown — void-element XHTML normalisation", () => {
     expect(XMLValidator.validate(doc, { allowBooleanAttributes: true })).toBe(true);
   });
 });
+
+// Regression: DOMPurify serialises U+00A0 as the HTML entity `&nbsp;`, which XML
+// does not define — epubcheck stops on it (RSC-016 "The entity "nbsp" was
+// referenced, but not declared"). fast-xml-parser's validator accepts unknown
+// entities, so assert on the output text itself. epubcheck coverage of the same
+// input lives in nbspEpubcheck.test.ts.
+describe("renderMarkdown — no-break spaces stay XML-safe", () => {
+  it.each([
+    ["a no-break space in prose", "A run of 10\u00a0km."],
+    ["an &nbsp; the model typed", "A run of 10&nbsp;km."],
+    ["a space inside KaTeX \\text{}", "$d = \\text{10 km}$"],
+    ["a KaTeX control space", "$d = 10\\ \\text{km}$"],
+    ["a KaTeX tie", "$a~b$"],
+  ])("emits the U+00A0 character, not &nbsp;, for %s", (_label, md) => {
+    const out = r(md);
+    expect(out).not.toContain("&nbsp;");
+    expect(out).toContain("\u00a0");
+  });
+
+  it("leaves an &nbsp; inside a code block as escaped text", () => {
+    const out = r("```\nx&nbsp;y\n```");
+    expect(out).toContain("x&amp;nbsp;y");
+    expect(out).not.toContain("\u00a0");
+  });
+});
+
+// Regression: DOMPurify drops <semantics>/<annotation> by default, which left
+// KaTeX's TeX source as bare text inside <math> (epubcheck RSC-005) and gave
+// mathRaster.ts no LaTeX for alt text. Both are allowed back; <annotation-xml>
+// (which can carry HTML) stays out.
+describe("renderMarkdown — KaTeX MathML survives the sanitiser", () => {
+  it("keeps <semantics> and the TeX <annotation>", () => {
+    const out = r("$v=\\frac{x}{t}$");
+    expect(out).toMatch(/<math[^>]*><semantics><mrow>[^]*<\/mrow><annotation encoding="application\/x-tex">v=\\frac\{x\}\{t\}<\/annotation><\/semantics><\/math>/);
+  });
+
+  it("still strips markup and handlers smuggled into a raw <annotation>", () => {
+    const out = r(
+      '<math><semantics><mi>x</mi><annotation encoding="application/x-tex" onclick="x()"><img src=x onerror=alert(1)><script>alert(1)</script></annotation></semantics></math>',
+    );
+    expect(out).not.toMatch(/onerror|onclick|<script|alert/);
+  });
+
+  it("still drops <annotation-xml>", () => {
+    const out = r('<math><semantics><mi>x</mi><annotation-xml encoding="text/html"><b>hi</b></annotation-xml></semantics></math>');
+    expect(out).not.toContain("annotation-xml");
+  });
+});
