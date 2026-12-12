@@ -124,3 +124,26 @@ describe("renderMarkdown — no-break spaces stay XML-safe", () => {
     expect(out).not.toContain("\u00a0");
   });
 });
+
+// Regression: DOMPurify drops <semantics>/<annotation> by default, which left
+// KaTeX's TeX source as bare text inside <math> (epubcheck RSC-005) and gave
+// mathRaster.ts no LaTeX for alt text. Both are allowed back; <annotation-xml>
+// (which can carry HTML) stays out.
+describe("renderMarkdown — KaTeX MathML survives the sanitiser", () => {
+  it("keeps <semantics> and the TeX <annotation>", () => {
+    const out = r("$v=\\frac{x}{t}$");
+    expect(out).toMatch(/<math[^>]*><semantics><mrow>[^]*<\/mrow><annotation encoding="application\/x-tex">v=\\frac\{x\}\{t\}<\/annotation><\/semantics><\/math>/);
+  });
+
+  it("still strips markup and handlers smuggled into a raw <annotation>", () => {
+    const out = r(
+      '<math><semantics><mi>x</mi><annotation encoding="application/x-tex" onclick="x()"><img src=x onerror=alert(1)><script>alert(1)</script></annotation></semantics></math>',
+    );
+    expect(out).not.toMatch(/onerror|onclick|<script|alert/);
+  });
+
+  it("still drops <annotation-xml>", () => {
+    const out = r('<math><semantics><mi>x</mi><annotation-xml encoding="text/html"><b>hi</b></annotation-xml></semantics></math>');
+    expect(out).not.toContain("annotation-xml");
+  });
+});

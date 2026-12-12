@@ -69,6 +69,13 @@ purify.addHook("uponSanitizeAttribute", (node, data) => {
   data.keepAttr = false;
 });
 const BOOK_HTML_RULES = {
+  // KaTeX's MathML output wraps each formula in <semantics> and keeps the TeX
+  // source in <annotation encoding="application/x-tex">. DOMPurify drops both
+  // by default, which leaves the TeX as bare text inside <math> (invalid MathML,
+  // epubcheck RSC-005) and empties the alt text mathRaster.ts reads from the
+  // annotation. <annotation> holds text only; <annotation-xml>, which can carry
+  // HTML, stays forbidden.
+  ADD_TAGS: ["semantics", "annotation"],
   FORBID_TAGS: ["style", "link", "meta", "base", "iframe", "frame", "frameset", "object", "embed", "form"],
   FORBID_ATTR: ["style"],
 };
