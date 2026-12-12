@@ -99,3 +99,28 @@ describe("renderMarkdown — void-element XHTML normalisation", () => {
     expect(XMLValidator.validate(doc, { allowBooleanAttributes: true })).toBe(true);
   });
 });
+
+// Regression: DOMPurify serialises U+00A0 as the HTML entity `&nbsp;`, which XML
+// does not define — epubcheck stops on it (RSC-016 "The entity "nbsp" was
+// referenced, but not declared"). fast-xml-parser's validator accepts unknown
+// entities, so assert on the output text itself. epubcheck coverage of the same
+// input lives in nbspEpubcheck.test.ts.
+describe("renderMarkdown — no-break spaces stay XML-safe", () => {
+  it.each([
+    ["a no-break space in prose", "A run of 10\u00a0km."],
+    ["an &nbsp; the model typed", "A run of 10&nbsp;km."],
+    ["a space inside KaTeX \\text{}", "$d = \\text{10 km}$"],
+    ["a KaTeX control space", "$d = 10\\ \\text{km}$"],
+    ["a KaTeX tie", "$a~b$"],
+  ])("emits the U+00A0 character, not &nbsp;, for %s", (_label, md) => {
+    const out = r(md);
+    expect(out).not.toContain("&nbsp;");
+    expect(out).toContain("\u00a0");
+  });
+
+  it("leaves an &nbsp; inside a code block as escaped text", () => {
+    const out = r("```\nx&nbsp;y\n```");
+    expect(out).toContain("x&amp;nbsp;y");
+    expect(out).not.toContain("\u00a0");
+  });
+});

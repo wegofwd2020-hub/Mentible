@@ -169,8 +169,16 @@ export function renderMarkdown(md: string | null | undefined, diagrams: DiagramR
   // markdown-*syntax* cases; a literal "<br>" the model typed slips straight
   // through. EPUB3 content docs are parsed as XML, where a bare <br> is a fatal
   // "mismatched tag" error — so normalise here. Idempotent on already-closed tags.
+  //
+  // DOMPurify returns HTML-serialised markup, which writes every U+00A0 as the
+  // named entity `&nbsp;`. XML only knows amp/lt/gt/quot/apos, so `&nbsp;` in an
+  // EPUB content doc is a fatal "entity not declared" error (epubcheck
+  // RSC-016). It shows up whenever the prose has a no-break space (or types
+  // `&nbsp;`) and in KaTeX MathML for `~`, `\ ` and spaces inside `\text{}`.
+  // Put the character itself back.
   const sanitized = purify
     .sanitize(html, BOOK_HTML_RULES)
+    .replace(/&nbsp;/g, "\u00a0")
     .replace(new RegExp(`${placeholderPrefix}(\\d+)END`, "g"), (_m, i: string) => trustedDiagrams[Number(i)] ?? "");
   return sanitized.replace(
     /(<(?:br|hr|img|input|col|area|base|embed|source|track|wbr|meta|link)\b[^>]*?)\s*\/?>/gi,
