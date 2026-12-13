@@ -16,6 +16,17 @@ Mentible runs one loop:
 | **2 · Author** | Turn what you keep (books, notes, references) into lessons and documents that cite your own sources. |
 | **3 · Carry** | Your library follows your account — phone, tablet, web — and stays yours. Never shared, never used to profile you. |
 
+### What you put in: the inputs
+
+Mentible doesn't start from a blank prompt. A project is built from the material you already have:
+
+- **Notes** — your own written material.
+- **Links** — the references you rely on.
+- **Transcripts** — text from an interview, talk, or lecture.
+- **Audio interviews** — recorded interviews (MP3, M4A or WAV), transcribed automatically (Tamil first, other languages selectable).
+
+Every generated section is traced back to the inputs it came from (source → claim), so you can check where each statement comes from before anything is published. Most AI writing tools start from a prompt; Mentible starts from what you already know.
+
 The same loop plays out differently for different people.
 
 ---
