@@ -20,11 +20,6 @@ export const FEATURES = [
   { key: "figures", label: "Figures (attached images)" },
   { key: "reviews", label: "Reviewing & approving projects" },
   { key: "projects", label: "Creating & managing projects" },
-  { key: "make-a-post", label: "Make a post" },
-  { key: "publish-card", label: "Publish an image card" },
-  { key: "publish-carousel", label: "Publish a carousel" },
-  { key: "publish-animated", label: "Publish an animated card" },
-  { key: "publish-audio", label: "Publish narrated audio" },
   { key: "appearance", label: "Appearance & themes" },
   { key: "sources", label: "Sources (Capture)" },
   { key: "draft-viewer", label: "Reading, editing & regenerating a draft" },
@@ -41,7 +36,7 @@ export const FEATURES = [
   { key: "project-rights", label: "Rights & attribution (copyright)" },
   { key: "project-structure", label: "Building a project's outline (Structure)" },
   { key: "project-drafts", label: "Generating project drafts (Drafts)" },
-  { key: "project-publish", label: "Publishing a project's validated work" },
+  { key: "project-publish", label: "Sharing a project's validated work" },
   { key: "reader-audio", label: "Listening to a book's narration" },
   { key: "narrate-topic", label: "Generating narration for a topic" },
   { key: "backup-restore", label: "Backup & restore your library" },
@@ -53,6 +48,7 @@ export const FEATURES = [
   { key: "author-display-name", label: "Publisher name shown on Author Commons" },
   { key: "author-commons", label: "Author Commons (sharing finished books)" },
   { key: "author-commons-report", label: "Reporting a book on Author Commons" },
+  { key: "app-tour", label: "Replaying the app tour" },
 ] as const;
 
 export type FeatureKey = (typeof FEATURES)[number]["key"];

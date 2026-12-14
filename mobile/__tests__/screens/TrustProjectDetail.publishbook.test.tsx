@@ -56,7 +56,7 @@ beforeEach(() => jest.clearAllMocks());
 it("long-form asset shows book actions; social asset keeps Copy", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(projectData);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   // long-form asset → book actions, not Copy
   expect(screen.getByLabelText("Add Chapter outline to Library")).toBeTruthy();
@@ -73,7 +73,7 @@ it("long-form asset shows book actions; social asset keeps Copy", async () => {
 it("Add to Library saves the Studio copy AND compiles+saves the book to the Library", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(projectData);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   fireEvent.press(screen.getByLabelText("Add Chapter outline to Library"));
 
@@ -108,7 +108,7 @@ it("a 402 on the compile step shows the upgrade prompt — saveEpub not called, 
   mockTrackedExport.mockRejectedValueOnce(new ApiError(402, JSON.stringify({ detail: "Pro plan required" })));
   (useTrustProject as jest.Mock).mockReturnValue(projectData);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   fireEvent.press(screen.getByLabelText("Add Chapter outline to Library"));
 
@@ -123,7 +123,7 @@ it("a generic compile failure shows Couldn't add — saveEpub not called, no Add
   mockTrackedExport.mockRejectedValueOnce(new Error("network down"));
   (useTrustProject as jest.Mock).mockReturnValue(projectData);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   fireEvent.press(screen.getByLabelText("Add Chapter outline to Library"));
 

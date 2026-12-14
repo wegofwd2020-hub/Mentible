@@ -96,7 +96,7 @@ it("titles the project in Fraunces and carries no bold (700) weight on the migra
 
   // Publish tab: "Add to Library" / "Download EPUB" / "Download PDF" <Button>s
   // (the v1 validated version makes this artifact publishable).
-  fireEvent.press(screen.getByLabelText(/Publish:/));
+  fireEvent.press(screen.getByLabelText(/Share:/));
   expectNotBold(screen.getByText("Add to Library"));
   expectNotBold(screen.getByText("Download EPUB"));
   expectNotBold(screen.getByText("Download PDF"));

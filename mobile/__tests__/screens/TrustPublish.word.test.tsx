@@ -105,7 +105,7 @@ it("Pro plan with export_docx — Download Word renders (per-asset) and submits 
   mockPlan = { is_pro: true, features: ["export_docx", "export_epub", "export_pdf"] };
   (useTrustProject as jest.Mock).mockReturnValue(perAssetProject);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   const wordBtn = screen.getByLabelText("Download Chapter outline as Word");
   expect(wordBtn).toBeTruthy();
@@ -128,7 +128,7 @@ it("Pro plan WITHOUT export_docx — Download Word is absent (per-asset); EPUB/P
   mockPlan = { is_pro: true, features: ["export_epub", "export_pdf"] };
   (useTrustProject as jest.Mock).mockReturnValue(perAssetProject);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   expect(screen.queryByLabelText("Download Chapter outline as Word")).toBeNull();
   expect(screen.getByLabelText("Download Chapter outline as EPUB")).toBeTruthy();
@@ -139,7 +139,7 @@ it("Free plan — walled entirely; no Download Word, no Download EPUB/PDF, just 
   mockPlan = { is_pro: false, features: [] };
   (useTrustProject as jest.Mock).mockReturnValue(perAssetProject);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   expect(screen.queryByLabelText("Download Chapter outline as Word")).toBeNull();
   expect(screen.queryByLabelText("Download Chapter outline as EPUB")).toBeNull();
@@ -150,7 +150,7 @@ it("unknown plan (fetch failed / signed out) — fails open, Download Word rende
   mockPlan = null;
   (useTrustProject as jest.Mock).mockReturnValue(perAssetProject);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   expect(screen.getByLabelText("Download Chapter outline as Word")).toBeTruthy();
 });
@@ -159,7 +159,7 @@ it("whole-book (Per topic) — Download Word renders when entitled and submits f
   mockPlan = { is_pro: true, features: ["export_docx", "export_epub", "export_pdf"] };
   (useTrustProject as jest.Mock).mockReturnValue(wholeBookProject);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   fireEvent.press(await screen.findByLabelText("Per topic"));
 
   const wordBtn = await screen.findByLabelText("Download book as Word");
@@ -182,7 +182,7 @@ it("whole-book (Per topic) — Pro without export_docx has no Download Word", as
   mockPlan = { is_pro: true, features: ["export_epub", "export_pdf"] };
   (useTrustProject as jest.Mock).mockReturnValue(wholeBookProject);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   fireEvent.press(await screen.findByLabelText("Per topic"));
 
   await screen.findByLabelText("Download book as EPUB");

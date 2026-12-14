@@ -37,7 +37,7 @@ beforeEach(() => jest.clearAllMocks());
 it("shows an empty state on Publish when nothing is validated", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(base([{ id: "v1", version_no: 1, is_validated: false }]));
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   expect(screen.getByText(/approve a version under Feedback/i)).toBeTruthy();
 });
 
@@ -46,7 +46,7 @@ it("copies an approved asset as text and as Markdown", async () => {
     base([{ id: "v1", version_no: 2, is_validated: true, recorded_via: "expert_self" }]),
   );
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   fireEvent.press(screen.getByLabelText("Copy Guide as text"));
   await waitFor(() => expect(loadVersionContent).toHaveBeenCalledWith("v1"));

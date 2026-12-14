@@ -18,6 +18,7 @@ export const HELP_TREE: HelpTreeNode[] = [
     children: [
       { id: "leaf-home-and-nav", title: "Home & navigation", topicId: "home-and-nav" },
       { id: "leaf-welcome", title: "Welcome & setup steps", topicId: "getting-started" },
+      { id: "leaf-app-tour", title: "Replay the app tour", topicId: "app-tour" },
       { id: "leaf-account", title: "Create your account & sign in", topicId: "getting-started-account" },
       { id: "leaf-provider-keys", title: "Choose a provider & get an API key", topicId: "provider-keys" },
       { id: "leaf-ai-model", title: "Which AI writes your book", topicId: "ai-model" },
@@ -71,7 +72,7 @@ export const HELP_TREE: HelpTreeNode[] = [
       },
       {
         id: "projects-publish",
-        title: "Publish",
+        title: "Share",
         children: [
           { id: "leaf-project-publish", title: "Exporting & sharing validated work", topicId: "project-publish" },
           { id: "leaf-word-export", title: "Word (.docx) export", topicId: "word-export" },
@@ -95,18 +96,6 @@ export const HELP_TREE: HelpTreeNode[] = [
       { id: "leaf-instrument-diagrams", title: "Labelled instrument diagrams", topicId: "instrument-diagrams" },
       { id: "leaf-plan-limits", title: "Your plan & limits", topicId: "plan-limits" },
       { id: "leaf-formats", title: "Formats & books", topicId: "formats" },
-    ],
-  },
-  {
-    id: "share-shortform",
-    title: "Share & short-form",
-    blurb: "The Publish nav tab — posts, image cards, carousels, animated cards, narrated audio.",
-    children: [
-      { id: "leaf-make-a-post", title: "Make a post from your writing", topicId: "make-a-post" },
-      { id: "leaf-publish-card", title: "Publish an image card", topicId: "publish-card" },
-      { id: "leaf-publish-carousel", title: "Publish a carousel", topicId: "publish-carousel" },
-      { id: "leaf-publish-animated", title: "Publish an animated card", topicId: "publish-animated" },
-      { id: "leaf-publish-audio", title: "Publish narrated audio", topicId: "publish-audio" },
     ],
   },
   {

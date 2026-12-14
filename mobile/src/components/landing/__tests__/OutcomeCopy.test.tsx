@@ -9,7 +9,7 @@ test("How it works heading and four steps with 'You get' lines", () => {
   expect(PHASES_HEADING).toBe(
     "From your material to a published book, with every claim traceable.",
   );
-  expect(PHASES.map((p) => p.name)).toEqual(["Capture", "Create", "Validate", "Publish"]);
+  expect(PHASES.map((p) => p.name)).toEqual(["Capture", "Create", "Validate", "Share"]);
   PHASES.forEach((p) => expect(p.youGet.length).toBeGreaterThan(0));
 });
 

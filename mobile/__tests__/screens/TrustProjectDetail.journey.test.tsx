@@ -81,7 +81,7 @@ it("the Publish tab lists an approved long-form asset with library/export action
     proj("owner", [{ id: "i" }], [{ id: "v1", version_no: 1, is_validated: true, recorded_via: "operator" }]),
   );
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   expect(screen.getByLabelText("Add Guide to Library")).toBeTruthy();
   expect(screen.getByLabelText("Download Guide as EPUB")).toBeTruthy();
   expect(screen.getByLabelText("Download Guide as PDF")).toBeTruthy();

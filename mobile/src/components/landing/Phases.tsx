@@ -37,7 +37,7 @@ export const PHASES: Phase[] = [
   },
   {
     num: "04",
-    name: "Publish",
+    name: "Share",
     body: "The approved master goes out as a book, PDF, or other format, plus social posts cut from the same source.",
     youGet: "one approved source, eleven formats.",
   },

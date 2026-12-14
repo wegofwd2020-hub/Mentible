@@ -20,7 +20,7 @@ const TIERS: { title: string; body: string }[] = [
 // with the About screen and is intentionally not changed.
 export const SALES_EMAIL = "sales@kaundinyalabs.com";
 
-const PHASES = ["Capture", "Create", "Validate", "Publish"];
+const PHASES = ["Capture", "Create", "Validate", "Share"];
 
 export default function WorkWithMeScreen() {
   const styles = useThemedStyles(makeStyles);
@@ -36,7 +36,7 @@ export default function WorkWithMeScreen() {
           <Text style={styles.h1}>Work with me: turn your expertise into validated, traceable knowledge</Text>
           <Text style={styles.subhead}>
             I help subject-matter experts capture what they know and turn it into expert-validated,
-            traceable assets — a four-phase loop: Capture, Create, Validate, Publish.
+            traceable assets — a four-phase loop: Capture, Create, Validate, Share.
           </Text>
 
           {/* Engagement types */}

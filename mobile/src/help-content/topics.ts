@@ -61,11 +61,31 @@ export const HELP_TOPICS: HelpTopic[] = [
           "Add a provider API key in Settings. Claude (Anthropic) is recommended for finished books; free-to-start options exist if you just want to try it. Your key stays on your device.",
           "On the Projects tab, tap “+ New project”, then add your sources on its Input tab.",
           "Generate — each topic is written with math, diagrams and tables, scoped by level and depth.",
-          "Approve the draft in the project's Feedback tab, then export it from its Publish tab.",
+          "Approve the draft in the project's Feedback tab, then export it from its Share tab.",
         ],
       },
       { kind: "action", label: "Create your account", step: "signup" },
       { kind: "action", label: "Add an API key", step: "key" },
+    ],
+  },
+  {
+    id: "app-tour",
+    title: "Replay the app tour",
+    featureKey: "app-tour",
+    keywords: ["tour", "walkthrough", "walk through", "tutorial", "intro", "introduction", "welcome", "replay", "tabs", "menu", "navigate", "guide"],
+    blocks: [
+      {
+        kind: "text",
+        text: "The app tour is a short two-page walkthrough: first your main tabs and what each one is for, then how to get started — either by starting a project or by reading. You can replay it any time, and skipping it is fine.",
+      },
+      {
+        kind: "steps",
+        steps: [
+          "Tap \"Replay the app tour\" below.",
+          "Page through the tabs, then choose \"Start a project\" or \"Just read for now\".",
+        ],
+      },
+      { kind: "action", label: "Replay the app tour", step: "tour" },
     ],
   },
   {
@@ -221,7 +241,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     featureKey: "reading",
     keywords: [
       "read", "reading", "open", "book", "library", "tabs", "navigate", "menu",
-      "topic", "lesson", "export", "epub", "pdf", "tour", "studio", "shelf",
+      "topic", "lesson", "export", "epub", "pdf", "tour", "studio",
       "quiz", "question", "answer", "reveal", "score",
     ],
     blocks: [
@@ -234,7 +254,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         steps: [
           "Open your Library and tap a book cover to open it.",
           "Inside the book, tap a topic to read its lesson.",
-          "Use Export to save the book as an EPUB or PDF for offline reading.",
+          "Under Check out, tap EPUB3 or PDF to save the book for offline reading.",
         ],
       },
       {
@@ -295,7 +315,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         defs: [
           {
             term: "“No API key set”",
-            def: "Open Settings and paste your Anthropic key (starts with sk-ant-). It is stored only on your device.",
+            def: "Open Settings and add the key for the provider you're using (an Anthropic key starts with sk-ant-). It is stored only on your device.",
           },
           {
             term: "Generation failed or timed out",
@@ -303,11 +323,11 @@ export const HELP_TOPICS: HelpTopic[] = [
           },
           {
             term: "Key rejected",
-            def: "Re-check the key in Settings — it must be an Anthropic key beginning with sk-ant-. Re-enter it if you recently rotated it.",
+            def: "Re-check the key in Settings — it must be a valid key for the provider you chose (an Anthropic key begins with sk-ant-). Re-enter it if you recently rotated it.",
           },
           {
             term: "Nothing happens offline",
-            def: "Generation needs a connection (it calls Anthropic). Books already saved to your Library open offline.",
+            def: "Generation needs a connection (it calls your AI provider). Books already saved to your Library open offline.",
           },
         ],
       },
@@ -504,7 +524,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         kind: "defs",
         defs: [
-          { term: "BYOK", def: "Bring Your Own Key — you supply your Anthropic API key and are billed by Anthropic directly." },
+          { term: "BYOK", def: "Bring Your Own Key — you supply your own provider API key (for example Anthropic's) and are billed by that provider directly." },
           { term: "Scoped generation", def: "A generation request parametrised by level, depth, length, language and diagram register — the core model of the app." },
           { term: "Diagram register", def: "The chosen direction of a book's visuals: Conceptual, Balanced, or Technical." },
           { term: "EPUB3 / PDF", def: "The compiled book formats Mentible produces, with a cover, figures, tables and a glossary." },
@@ -551,11 +571,11 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         kind: "text",
-        text: "Subscriptions renew automatically. Cancel any time in Google Play (Play Store → Payments & subscriptions), not in Mentible. Cancelling leaves your books and your Library untouched; managed generation falls back to your own key.",
+        text: "Once paid plans open, subscriptions will renew automatically. Cancel any time in Google Play (Play Store → Payments & subscriptions), not in Mentible. Cancelling leaves your books and your Library untouched; managed generation falls back to your own key.",
       },
       {
         kind: "text",
-        text: "Changed device or reinstalled? Use Restore on the Plans screen to bring back a subscription you already bought.",
+        text: "Changed device or reinstalled? Once paid plans open, use Restore on the Plans screen to bring back a subscription you already bought.",
       },
       { kind: "link", label: "See plans →", href: "/paywall" },
     ],
@@ -568,7 +588,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "On the Free plan you can start 2 projects and generate 20 things (topics, drafts, cards, carousels, animated cards and books) in any rolling 30 days. Every generation counts the same, whichever screen you start it from.",
+        text: "On the Free plan you can start 2 projects and generate 20 things (topics, drafts and books) in any rolling 30 days. Every generation counts the same, whichever screen you start it from.",
       },
       {
         kind: "text",
@@ -687,11 +707,11 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "Settings → Backup & Restore lets you save your whole library to a single file and bring it back later — the way to move your library to a new device, or to the new mentible.app site.",
+        text: "Settings → Data lets you save your whole library to a single file and bring it back later — the way to move your library to a new device, or to the new mentible.app site.",
       },
       {
         kind: "text",
-        text: "\"Export library\" downloads a .mentible-backup file containing your authored books, your saved reader EPUBs, your shelves, and your generation settings. It does NOT include your API key — re-enter that in Settings after restoring on a new device.",
+        text: "\"Export library\" downloads a .mentible-backup file containing your authored books, your saved reader EPUBs, and your generation settings. It does NOT include your API key — re-enter that in Settings after restoring on a new device.",
       },
       {
         kind: "text",
@@ -701,8 +721,8 @@ export const HELP_TOPICS: HelpTopic[] = [
         kind: "steps",
         steps: [
           "Open Settings and find the \"Backup & Restore\" section.",
-          "Tap \"Export library\" to download a .mentible-backup file of your books, EPUBs, shelves, and generation settings.",
-          "On the new device or site, open Settings → Backup & Restore and tap \"Restore from backup\", then pick that file.",
+          "Tap \"Export library\" to download a .mentible-backup file of your books, EPUBs, and generation settings.",
+          "On the new device or site, open Settings → Data and tap \"Restore from backup\", then pick that file.",
           "Confirm the import when asked — items that match an existing id are overwritten.",
           "Re-enter your API key in Settings; it isn't included in the backup.",
         ],
@@ -717,7 +737,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "Cloud sync keeps your authored books on every device you sign in on. Turn it on in Settings → Sync, then tap \"Sync now\" to push and pull your library.",
+        text: "Cloud sync keeps your authored books on every device you sign in on. Turn it on in Settings → Data, then tap \"Sync now\" to push and pull your library.",
       },
       {
         kind: "text",
@@ -729,19 +749,19 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         kind: "text",
-        text: "Lost the recovery key? On a device that's already syncing, open Settings → Sync and tap \"Reset cloud sync\". This deletes the encrypted cloud copy of your library (your books on this device are kept). Then enable sync again to get a new key and sync this device's library back up.",
+        text: "Lost the recovery key? On a device that's already syncing, open Settings → Data and tap \"Reset cloud sync\". This deletes the encrypted cloud copy of your library (your books on this device are kept). Then enable sync again to get a new key and sync this device's library back up.",
       },
       {
         kind: "steps",
         steps: [
-          "On your first device, open Settings → Sync and tap \"Enable cloud sync\". Copy and save the recovery key it shows once.",
+          "On your first device, open Settings → Data and tap \"Enable cloud sync\". Copy and save the recovery key it shows once.",
           "Tap \"Sync now\" to upload your library.",
-          "On a new device, sign in, open Settings → Sync, and enter your recovery key to unlock, then Sync now.",
+          "On a new device, sign in, open Settings → Data, and enter your recovery key to unlock, then Sync now.",
         ],
       },
       {
         kind: "text",
-        text: "Sync now covers your authored books, your reader EPUBs, and your shelves — all end-to-end encrypted the same way. Your API key is not part of sync — use Backup & Restore for that.",
+        text: "Sync now covers your authored books, your reader EPUBs — all end-to-end encrypted the same way. Your API key is not part of sync — use Backup & Restore for that.",
       },
       {
         kind: "text",
@@ -753,7 +773,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         kind: "text",
-        text: "Settings → Sync shows the status: \"Up to date\" when local matches the server, a count when there are changes to sync, \"Syncing…\" while it runs, or \"Couldn't sync — will retry\" on a temporary error. Turn off \"Auto-sync\" there if you'd rather sync only with the button.",
+        text: "Settings → Data shows the status: \"Up to date\" when local matches the server, a count when there are changes to sync, \"Syncing…\" while it runs, or \"Couldn't sync — will retry\" on a temporary error. Turn off \"Auto-sync\" there if you'd rather sync only with the button.",
       },
       {
         kind: "text",
@@ -769,11 +789,11 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "A project is Mentible's expert-validation studio: you capture an expert's raw knowledge, turn it into a draft, have an expert validate it, then share the validated result. \"Trust is the product\" — every project moves through the same four-phase loop: Capture → Create → Validate → Share.",
+        text: "A project is Mentible's expert-validation studio: you capture an expert's raw knowledge, turn it into a draft, have an expert validate it, then share the validated result. \"Trust is the product\" — every project moves through the same four-phase loop: Capture → Create → Validate → Share (the last phase is the project's Share tab).",
       },
       {
         kind: "text",
-        text: "The project screen has five tabs, one per stage of that loop: Input (capture sources), Structure (build the outline), Drafts (generate content), Feedback (review & approve), and Publish (export the validated result). An adaptive banner at the top of the screen always tells you the single next thing to do, and the screen opens on whichever tab you're currently in — so you never have to guess where a project stands. Tap any tab to jump to a different phase; Back/Next at the bottom move you through them in order.",
+        text: "The project screen has five tabs, one per stage of that loop: Input (capture sources), Structure (build the outline), Drafts (generate content), Feedback (review & approve), and Share (export the validated result). An adaptive banner at the top of the screen always tells you the single next thing to do, and the screen opens on whichever tab you're currently in — so you never have to guess where a project stands. Tap any tab to jump to a different phase; Back/Next at the bottom move you through them in order.",
       },
       {
         kind: "text",
@@ -802,7 +822,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "On the Publish tab, a Pro plan can download a book or guide asset's expert-validated version as an editable Word (.docx) document — alongside the existing EPUB and PDF downloads — so you can drop it straight into your own editing, formatting, or submission workflow outside Mentible.",
+        text: "On the Share tab, a Pro plan can download a book or guide asset's expert-validated version as an editable Word (.docx) document — alongside the existing EPUB and PDF downloads — so you can drop it straight into your own editing, formatting, or submission workflow outside Mentible.",
       },
       {
         kind: "text",
@@ -811,7 +831,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         kind: "defs",
         defs: [
-          { term: "Where's the button?", def: "Publish tab → the long-form asset's card (or, once the project has a table of contents, the whole-book \"Per topic\" view) → \"Download Word\", beside \"Download EPUB\" and \"Download PDF\"." },
+          { term: "Where's the button?", def: "Share tab → the long-form asset's card (or, once the project has a table of contents, the whole-book \"Per topic\" view) → \"Download Word\", beside \"Download EPUB\" and \"Download PDF\"." },
           { term: "Not seeing it?", def: "Word export is a Pro plan feature. If it's missing, either you're on a Free plan (upgrade from the Usage screen) or your plan doesn't include it yet — the download still works if you try it and are actually entitled; the button is a convenience, not the real gate." },
           { term: "Does it change what's published?", def: "No — it's a read-only export of the already-validated content, same as EPUB/PDF." },
         ],
@@ -959,112 +979,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "Settings → Appearance lets you pick a colour theme. Themes are curated colour presets — Study (the default), Manuscript (light), Reading (sepia), Gilded Noir, and Forest & Moss. A theme applies instantly across the app and is remembered on this device. It changes only the app's colours; your books and their exports are unaffected.",
-      },
-    ],
-  },
-  {
-    id: "make-a-post",
-    title: "Make a post from your writing",
-    featureKey: "make-a-post",
-    keywords: ["post", "posts", "share", "linkedin", "x", "twitter", "social", "promote", "publish"],
-    blocks: [
-      {
-        kind: "text",
-        text: "The Publish screen turns any writing into short, platform-ready social posts. Paste the source text, pick LinkedIn or X, optionally give it a tone, and you get three distinct drafts to choose from. Each draft is yours to copy and post — Mentible does not publish for you. You can also attach an optional reference image to steer style and tone — the model takes cues from it, it does not copy the image, and your posts are still AI-generated.",
-      },
-      {
-        kind: "steps",
-        steps: [
-          "Add an Anthropic API key in Settings — the Posts tab uses your key (BYOK).",
-          "Open Posts and paste the source text you want to promote.",
-          "Choose the platform (LinkedIn or X) and, if you like, a tone.",
-          "Make the posts, then copy the draft you want and share it yourself.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "publish-card",
-    title: "Publish an image card",
-    featureKey: "publish-card",
-    keywords: ["publish", "card", "image card", "share", "square", "linkedin", "story", "validated"],
-    blocks: [
-      {
-        kind: "text",
-        text: "The Publish screen also makes a branded, shareable image card from your own writing — either pasted text or a validated section from one of your projects. Pick a size (Square, LinkedIn, or Story) and an optional tone; a card built from a validated section carries its cited-source label, so readers can see where it came from. The card is yours to download — Mentible does not publish it for you, and making one uses a billable LLM call (BYOK or your plan's managed allowance).",
-      },
-      {
-        kind: "steps",
-        steps: [
-          "Open Publish and switch to Image card mode.",
-          "Choose a source: paste text, or pick a validated section from your projects.",
-          "Pick a size (Square, LinkedIn, or Story) and, if you like, a tone.",
-          "Make the card, then download the image to share it yourself.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "publish-carousel",
-    title: "Publish a carousel",
-    featureKey: "publish-carousel",
-    keywords: ["publish", "carousel", "slides", "frames", "image card", "share", "instagram", "linkedin"],
-    blocks: [
-      {
-        kind: "text",
-        text: "Carousel mode on the Publish tab turns your own writing into a multi-frame, swipeable image carousel — 4 to 8 branded square frames, built from either pasted text or a validated section from one of your projects. Swipe through the frames to preview them, then download all of them at once as numbered PNGs (frame-1.png, frame-2.png, …) ready to post as a carousel on LinkedIn, Instagram, or wherever you share. Like the image card, a carousel built from a validated section carries its cited-source label, and making one uses a billable LLM call (BYOK or your plan's managed allowance).",
-      },
-      {
-        kind: "steps",
-        steps: [
-          "Open Publish and switch to Carousel mode.",
-          "Choose a source: paste text, or pick a validated section from your projects.",
-          "Optionally set a tone, then make the carousel.",
-          "Swipe through the frame pager to preview, then Download all to save every frame.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "publish-animated",
-    title: "Publish an animated card",
-    featureKey: "publish-animated",
-    keywords: ["publish", "animated", "gif", "motion", "card", "share", "fade", "slide", "build"],
-    blocks: [
-      {
-        kind: "text",
-        text: "Animated mode on the Publish tab turns your own writing into a short, looping animated GIF card — like the image card, but with motion. Choose a motion preset (Fade, Slide-up, or Build-in), built from either pasted text or a validated section from one of your projects. Like the other Publish modes, an animated card built from a validated section carries its cited-source label, and making one uses a billable LLM call (BYOK or your plan's managed allowance). The GIF is yours to download — Mentible does not publish it for you.",
-      },
-      {
-        kind: "steps",
-        steps: [
-          "Open Publish and switch to Animated mode.",
-          "Choose a source: paste text, or pick a validated section from your projects.",
-          "Pick a motion preset (Fade, Slide-up, or Build-in) and, if you like, a tone.",
-          "Make the animated card, then download the GIF to share it yourself.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "publish-audio",
-    title: "Publish narrated audio",
-    featureKey: "publish-audio",
-    keywords: ["publish", "audio", "narration", "voice", "mp3", "share", "podcast", "listen"],
-    blocks: [
-      {
-        kind: "text",
-        text: "Audio mode on the Publish tab turns your own writing into a short narrated audio clip — a spoken summary a text-to-speech voice reads aloud, built from either pasted text or a validated section from one of your projects. Play it back in the app, then download the MP3 to share it yourself. This is a short narrated clip of one section, not a whole-book audiobook. Making one uses a billable LLM call plus a text-to-speech call — narration works with your own OpenAI key today (Settings); Mentible's managed plan doesn't cover audio narration yet.",
-      },
-      {
-        kind: "steps",
-        steps: [
-          "Open Publish and switch to Audio mode.",
-          "Choose a source: paste text, or pick a validated section from your projects.",
-          "Optionally set a tone, then make the narration.",
-          "Play it back in the app, or Download to save the MP3 and share it yourself.",
-        ],
+        text: "Settings → Looks lets you pick a colour theme. Themes are curated colour presets — Study (the default), Manuscript (light), Reading (sepia), Gilded Noir, and Forest & Moss. A theme applies instantly across the app and is remembered on this device. It changes only the app's colours; your books and their exports are unaffected.",
       },
     ],
   },
@@ -1389,7 +1304,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "On the Publish tab, the project owner can attest \"I hold the rights to the sources I've used and that this is my original work\" and optionally name a rights holder. This is a statement you make, not something Mentible verifies — see the originality check for the closest thing to an automated signal, and note that it only compares against your OWN cited sources, never the web.",
+        text: "On the Share tab, the project owner can attest \"I hold the rights to the sources I've used and that this is my original work\" and optionally name a rights holder. This is a statement you make, not something Mentible verifies — see the originality check for the closest thing to an automated signal, and note that it only compares against your OWN cited sources, never the web.",
       },
       {
         kind: "text",
@@ -1433,7 +1348,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "The Structure tab is where a project's outline lives — subjects, broken into topics, broken into subtopics, each one optionally citing the source it comes from. It's the table of contents Drafts and Publish both work from.",
+        text: "The Structure tab is where a project's outline lives — subjects, broken into topics, broken into subtopics, each one optionally citing the source it comes from. It's the table of contents Drafts and Share both work from.",
       },
       {
         kind: "text",
@@ -1497,13 +1412,13 @@ export const HELP_TOPICS: HelpTopic[] = [
   },
   {
     id: "project-publish",
-    title: "Publish — export and share validated work",
+    title: "Share — export and share validated work",
     featureKey: "project-publish",
     keywords: ["publish", "export", "download", "epub", "pdf", "word", "docx", "add to library", "copy", "markdown", "validated", "free", "pro", "upgrade", "provenance"],
     blocks: [
       {
         kind: "text",
-        text: "The Publish tab is where a validated version leaves the project. It has the same Whole book / Per topic toggle as Drafts, and only shows validated content — what you publish is the version an expert stood behind. This is the project's own Publish tab, not the app's separate Publish (Posts) nav tab, which turns any of your writing into social posts, image cards, carousels and animated cards — see \"Share & short-form\" for that.",
+        text: "The Share tab is where a validated version leaves the project. It has the same Whole book / Per topic toggle as Drafts, and only shows validated content — what you publish is the version an expert stood behind.",
       },
       {
         kind: "text",

@@ -30,10 +30,10 @@ describe("WorkWithMeScreen", () => {
     expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining(`mailto:${SALES_EMAIL}`));
   });
 
-  it("uses the sales address and shows the Publish step, not Share", () => {
+  it("uses the sales address and shows the Share step, not Publish", () => {
     const { getByText, queryByText } = render(<WorkWithMeScreen />);
     expect(SALES_EMAIL).toBe("sales@kaundinyalabs.com");
-    expect(getByText(/Validate, Publish\./)).toBeTruthy();
-    expect(queryByText(/Validate, Share\./)).toBeNull();
+    expect(getByText(/Validate, Share\./)).toBeTruthy();
+    expect(queryByText(/Validate, Publish\./)).toBeNull();
   });
 });

@@ -104,7 +104,7 @@ beforeEach(() => jest.clearAllMocks());
 it("shows a Per topic mode toggle on Publish when the project has a TOC", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(base());
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   expect(await screen.findByLabelText("Per topic")).toBeTruthy();
   expect(screen.getByLabelText("Whole book")).toBeTruthy();
 });
@@ -112,7 +112,7 @@ it("shows a Per topic mode toggle on Publish when the project has a TOC", async 
 it("per-topic view shows the rollup and a Publish/Add-to-Library control", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(base());
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   fireEvent.press(await screen.findByLabelText("Per topic"));
 
   expect(await screen.findByText("2/2 topics validated")).toBeTruthy();
@@ -124,7 +124,7 @@ it("per-topic view shows the rollup and a Publish/Add-to-Library control", async
 it("book_validated:true — Add to Library assembles topics, saves Studio copy, and compiles+saves to Library", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(base({ bookValidated: true }));
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   fireEvent.press(await screen.findByLabelText("Per topic"));
 
   fireEvent.press(await screen.findByLabelText("Add book to Library"));
@@ -167,7 +167,7 @@ it("a 402 on the compile step shows the upgrade prompt — saveEpub not called, 
   mockTrackedExport.mockRejectedValueOnce(new ApiError(402, JSON.stringify({ detail: "Pro plan required" })));
   (useTrustProject as jest.Mock).mockReturnValue(base({ bookValidated: true }));
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   fireEvent.press(await screen.findByLabelText("Per topic"));
 
   fireEvent.press(await screen.findByLabelText("Add book to Library"));
@@ -183,7 +183,7 @@ it("a generic compile failure shows Couldn't add — saveEpub not called, no Add
   mockTrackedExport.mockRejectedValueOnce(new Error("network down"));
   (useTrustProject as jest.Mock).mockReturnValue(base({ bookValidated: true }));
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   fireEvent.press(await screen.findByLabelText("Per topic"));
 
   fireEvent.press(await screen.findByLabelText("Add book to Library"));
@@ -198,7 +198,7 @@ it("a generic compile failure shows Couldn't add — saveEpub not called, no Add
 it("book_validated:false — Publish actions are disabled with a validate-first hint", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(base({ bookValidated: false }));
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   fireEvent.press(await screen.findByLabelText("Per topic"));
 
   expect(await screen.findByText(/Validate all topics first/i)).toBeTruthy();
@@ -218,7 +218,7 @@ it("a project with no TOC shows no Per topic control; whole-book Publish unchang
     },
   });
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   expect(screen.queryByLabelText("Per topic")).toBeNull();
   expect(screen.queryByLabelText("Whole book")).toBeNull();

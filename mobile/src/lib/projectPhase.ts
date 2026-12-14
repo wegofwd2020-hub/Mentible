@@ -7,7 +7,7 @@ export const PHASE_LABELS: Record<PhaseKey, string> = {
   structure: "Structure",
   create: "Drafts",
   validate: "Feedback",
-  share: "Publish",
+  share: "Share",
 };
 
 export interface ProjectPhase {
