@@ -11,6 +11,7 @@ venv/
 # ── Secrets — never commit real env files ─────────────────────────────────────
 .env
 .env.*
+/env
 !.env.example
 secrets.json
 *.pem
