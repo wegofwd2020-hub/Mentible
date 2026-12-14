@@ -254,7 +254,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         steps: [
           "Open your Library and tap a book cover to open it.",
           "Inside the book, tap a topic to read its lesson.",
-          "Use Export to save the book as an EPUB or PDF for offline reading.",
+          "Under Check out, tap EPUB3 or PDF to save the book for offline reading.",
         ],
       },
       {
@@ -315,7 +315,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         defs: [
           {
             term: "“No API key set”",
-            def: "Open Settings and paste your Anthropic key (starts with sk-ant-). It is stored only on your device.",
+            def: "Open Settings and add the key for the provider you're using (an Anthropic key starts with sk-ant-). It is stored only on your device.",
           },
           {
             term: "Generation failed or timed out",
@@ -323,11 +323,11 @@ export const HELP_TOPICS: HelpTopic[] = [
           },
           {
             term: "Key rejected",
-            def: "Re-check the key in Settings — it must be an Anthropic key beginning with sk-ant-. Re-enter it if you recently rotated it.",
+            def: "Re-check the key in Settings — it must be a valid key for the provider you chose (an Anthropic key begins with sk-ant-). Re-enter it if you recently rotated it.",
           },
           {
             term: "Nothing happens offline",
-            def: "Generation needs a connection (it calls Anthropic). Books already saved to your Library open offline.",
+            def: "Generation needs a connection (it calls your AI provider). Books already saved to your Library open offline.",
           },
         ],
       },
@@ -524,7 +524,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         kind: "defs",
         defs: [
-          { term: "BYOK", def: "Bring Your Own Key — you supply your Anthropic API key and are billed by Anthropic directly." },
+          { term: "BYOK", def: "Bring Your Own Key — you supply your own provider API key (for example Anthropic's) and are billed by that provider directly." },
           { term: "Scoped generation", def: "A generation request parametrised by level, depth, length, language and diagram register — the core model of the app." },
           { term: "Diagram register", def: "The chosen direction of a book's visuals: Conceptual, Balanced, or Technical." },
           { term: "EPUB3 / PDF", def: "The compiled book formats Mentible produces, with a cover, figures, tables and a glossary." },
@@ -571,11 +571,11 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         kind: "text",
-        text: "Subscriptions renew automatically. Cancel any time in Google Play (Play Store → Payments & subscriptions), not in Mentible. Cancelling leaves your books and your Library untouched; managed generation falls back to your own key.",
+        text: "Once paid plans open, subscriptions will renew automatically. Cancel any time in Google Play (Play Store → Payments & subscriptions), not in Mentible. Cancelling leaves your books and your Library untouched; managed generation falls back to your own key.",
       },
       {
         kind: "text",
-        text: "Changed device or reinstalled? Use Restore on the Plans screen to bring back a subscription you already bought.",
+        text: "Changed device or reinstalled? Once paid plans open, use Restore on the Plans screen to bring back a subscription you already bought.",
       },
       { kind: "link", label: "See plans →", href: "/paywall" },
     ],
@@ -707,7 +707,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "Settings → Backup & Restore lets you save your whole library to a single file and bring it back later — the way to move your library to a new device, or to the new mentible.app site.",
+        text: "Settings → Data lets you save your whole library to a single file and bring it back later — the way to move your library to a new device, or to the new mentible.app site.",
       },
       {
         kind: "text",
@@ -722,7 +722,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         steps: [
           "Open Settings and find the \"Backup & Restore\" section.",
           "Tap \"Export library\" to download a .mentible-backup file of your books, EPUBs, shelves, and generation settings.",
-          "On the new device or site, open Settings → Backup & Restore and tap \"Restore from backup\", then pick that file.",
+          "On the new device or site, open Settings → Data and tap \"Restore from backup\", then pick that file.",
           "Confirm the import when asked — items that match an existing id are overwritten.",
           "Re-enter your API key in Settings; it isn't included in the backup.",
         ],
@@ -737,7 +737,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "Cloud sync keeps your authored books on every device you sign in on. Turn it on in Settings → Sync, then tap \"Sync now\" to push and pull your library.",
+        text: "Cloud sync keeps your authored books on every device you sign in on. Turn it on in Settings → Data, then tap \"Sync now\" to push and pull your library.",
       },
       {
         kind: "text",
@@ -749,14 +749,14 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         kind: "text",
-        text: "Lost the recovery key? On a device that's already syncing, open Settings → Sync and tap \"Reset cloud sync\". This deletes the encrypted cloud copy of your library (your books on this device are kept). Then enable sync again to get a new key and sync this device's library back up.",
+        text: "Lost the recovery key? On a device that's already syncing, open Settings → Data and tap \"Reset cloud sync\". This deletes the encrypted cloud copy of your library (your books on this device are kept). Then enable sync again to get a new key and sync this device's library back up.",
       },
       {
         kind: "steps",
         steps: [
-          "On your first device, open Settings → Sync and tap \"Enable cloud sync\". Copy and save the recovery key it shows once.",
+          "On your first device, open Settings → Data and tap \"Enable cloud sync\". Copy and save the recovery key it shows once.",
           "Tap \"Sync now\" to upload your library.",
-          "On a new device, sign in, open Settings → Sync, and enter your recovery key to unlock, then Sync now.",
+          "On a new device, sign in, open Settings → Data, and enter your recovery key to unlock, then Sync now.",
         ],
       },
       {
@@ -773,7 +773,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         kind: "text",
-        text: "Settings → Sync shows the status: \"Up to date\" when local matches the server, a count when there are changes to sync, \"Syncing…\" while it runs, or \"Couldn't sync — will retry\" on a temporary error. Turn off \"Auto-sync\" there if you'd rather sync only with the button.",
+        text: "Settings → Data shows the status: \"Up to date\" when local matches the server, a count when there are changes to sync, \"Syncing…\" while it runs, or \"Couldn't sync — will retry\" on a temporary error. Turn off \"Auto-sync\" there if you'd rather sync only with the button.",
       },
       {
         kind: "text",
@@ -789,7 +789,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "A project is Mentible's expert-validation studio: you capture an expert's raw knowledge, turn it into a draft, have an expert validate it, then share the validated result. \"Trust is the product\" — every project moves through the same four-phase loop: Capture → Create → Validate → Share.",
+        text: "A project is Mentible's expert-validation studio: you capture an expert's raw knowledge, turn it into a draft, have an expert validate it, then share the validated result. \"Trust is the product\" — every project moves through the same four-phase loop: Capture → Create → Validate → Share (the last phase is the project's Publish tab).",
       },
       {
         kind: "text",
@@ -979,7 +979,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "Settings → Appearance lets you pick a colour theme. Themes are curated colour presets — Study (the default), Manuscript (light), Reading (sepia), Gilded Noir, and Forest & Moss. A theme applies instantly across the app and is remembered on this device. It changes only the app's colours; your books and their exports are unaffected.",
+        text: "Settings → Looks lets you pick a colour theme. Themes are curated colour presets — Study (the default), Manuscript (light), Reading (sepia), Gilded Noir, and Forest & Moss. A theme applies instantly across the app and is remembered on this device. It changes only the app's colours; your books and their exports are unaffected.",
       },
     ],
   },
@@ -1523,7 +1523,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     blocks: [
       {
         kind: "text",
-        text: "The Publish tab is where a validated version leaves the project. It has the same Whole book / Per topic toggle as Drafts, and only shows validated content — what you publish is the version an expert stood behind. This is the project's own Publish tab, not the app's separate Publish (Posts) nav tab, which turns any of your writing into social posts, image cards, carousels and animated cards — see \"Share & short-form\" for that.",
+        text: "The Publish tab is where a validated version leaves the project. It has the same Whole book / Per topic toggle as Drafts, and only shows validated content — what you publish is the version an expert stood behind. This is the project's own Publish tab, not the app's separate Publish screen, which turns any of your writing into social posts, image cards, carousels and animated cards — see \"Share & short-form\" for that.",
       },
       {
         kind: "text",

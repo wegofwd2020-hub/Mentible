@@ -101,7 +101,7 @@ export const HELP_TREE: HelpTreeNode[] = [
   {
     id: "share-shortform",
     title: "Share & short-form",
-    blurb: "The Publish nav tab — posts, image cards, carousels, animated cards, narrated audio.",
+    blurb: "Make social posts, image cards, carousels, animated cards and narrated audio from your own writing.",
     children: [
       { id: "leaf-make-a-post", title: "Make a post from your writing", topicId: "make-a-post" },
       { id: "leaf-publish-card", title: "Publish an image card", topicId: "publish-card" },
