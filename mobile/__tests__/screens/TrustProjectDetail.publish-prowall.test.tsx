@@ -68,7 +68,7 @@ it("Pro plan — Download EPUB/PDF controls are present", async () => {
   mockPlan = { is_pro: true };
   (useTrustProject as jest.Mock).mockReturnValue(projectData);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   expect(screen.getByLabelText("Download Chapter outline as EPUB")).toBeTruthy();
   expect(screen.getByLabelText("Download Chapter outline as PDF")).toBeTruthy();
@@ -79,7 +79,7 @@ it("unknown plan (fetch failed / signed out) — fails open, shows download cont
   mockPlan = null;
   (useTrustProject as jest.Mock).mockReturnValue(projectData);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   expect(screen.getByLabelText("Download Chapter outline as EPUB")).toBeTruthy();
   expect(screen.getByLabelText("Download Chapter outline as PDF")).toBeTruthy();
@@ -90,7 +90,7 @@ it("Free plan — download replaced by an Upgrade control; Add to Library + copy
   mockPlan = { is_pro: false };
   (useTrustProject as jest.Mock).mockReturnValue(projectData);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   // long-form asset: download gone, upgrade control shown, Add to Library kept
   expect(screen.queryByLabelText("Download Chapter outline as EPUB")).toBeNull();
@@ -113,7 +113,7 @@ it("a 402 on an export submit shows an upgrade prompt (belt-and-suspenders)", as
   mockTrackedExport.mockRejectedValueOnce(new ApiError(402, JSON.stringify({ detail: "Pro plan required" })));
   (useTrustProject as jest.Mock).mockReturnValue(projectData);
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
 
   fireEvent.press(screen.getByLabelText("Download Chapter outline as EPUB"));
 

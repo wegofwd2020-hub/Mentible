@@ -20,7 +20,7 @@ it("labels map phases to content nouns", () => {
     structure: "Structure",
     create: "Drafts",
     validate: "Feedback",
-    share: "Publish",
+    share: "Share",
   });
 });
 

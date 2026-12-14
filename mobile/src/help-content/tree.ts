@@ -72,7 +72,7 @@ export const HELP_TREE: HelpTreeNode[] = [
       },
       {
         id: "projects-publish",
-        title: "Publish",
+        title: "Share",
         children: [
           { id: "leaf-project-publish", title: "Exporting & sharing validated work", topicId: "project-publish" },
           { id: "leaf-word-export", title: "Word (.docx) export", topicId: "word-export" },
@@ -96,18 +96,6 @@ export const HELP_TREE: HelpTreeNode[] = [
       { id: "leaf-instrument-diagrams", title: "Labelled instrument diagrams", topicId: "instrument-diagrams" },
       { id: "leaf-plan-limits", title: "Your plan & limits", topicId: "plan-limits" },
       { id: "leaf-formats", title: "Formats & books", topicId: "formats" },
-    ],
-  },
-  {
-    id: "share-shortform",
-    title: "Share & short-form",
-    blurb: "Make social posts, image cards, carousels, animated cards and narrated audio from your own writing.",
-    children: [
-      { id: "leaf-make-a-post", title: "Make a post from your writing", topicId: "make-a-post" },
-      { id: "leaf-publish-card", title: "Publish an image card", topicId: "publish-card" },
-      { id: "leaf-publish-carousel", title: "Publish a carousel", topicId: "publish-carousel" },
-      { id: "leaf-publish-animated", title: "Publish an animated card", topicId: "publish-animated" },
-      { id: "leaf-publish-audio", title: "Publish narrated audio", topicId: "publish-audio" },
     ],
   },
   {

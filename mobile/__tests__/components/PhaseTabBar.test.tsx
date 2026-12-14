@@ -9,7 +9,7 @@ const detail = (over: any = {}) => ({ project: { id: "p", title: "P", topic: nul
 it("renders a tab per phase with its content-noun label", () => {
   const phase = deriveProjectPhase(detail(), true);
   const { getByText } = render(<PhaseTabBar phase={phase} selected="capture" onSelect={() => {}} />);
-  for (const label of ["Input", "Drafts", "Feedback", "Publish"]) expect(getByText(label)).toBeTruthy();
+  for (const label of ["Input", "Drafts", "Feedback", "Share"]) expect(getByText(label)).toBeTruthy();
 });
 
 it("marks the selected tab selected and reports taps", () => {

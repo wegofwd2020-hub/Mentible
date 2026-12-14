@@ -27,7 +27,7 @@ beforeEach(() => jest.clearAllMocks());
 it("owner sees the rights attestation control on Publish, unattested by default", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(base({ rights_attested_at: null, rights_holder: null }));
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   expect(screen.getByLabelText("I attest I hold the rights to my sources")).toBeTruthy();
   expect(screen.getByText("Not attested")).toBeTruthy();
 });
@@ -35,7 +35,7 @@ it("owner sees the rights attestation control on Publish, unattested by default"
 it("pressing the attestation checkbox calls saveRights with attested=true", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(base({ rights_attested_at: null, rights_holder: null }));
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   fireEvent.press(screen.getByLabelText("I attest I hold the rights to my sources"));
   await waitFor(() => expect(mockSaveRights).toHaveBeenCalledWith(true, undefined));
 });
@@ -43,7 +43,7 @@ it("pressing the attestation checkbox calls saveRights with attested=true", asyn
 it("saving a rights holder name calls saveRights with the current attested state", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(base({ rights_attested_at: "2026-08-18T00:00:00Z", rights_holder: "Jane" }));
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   const input = screen.getByLabelText("Rights holder");
   fireEvent.changeText(input, "Jane Doe");
   fireEvent.press(screen.getByLabelText("Save rights holder"));
@@ -53,7 +53,7 @@ it("saving a rights holder name calls saveRights with the current attested state
 it("shows the author-responsibility note to every role, and hides the attestation control from a reviewer", async () => {
   (useTrustProject as jest.Mock).mockReturnValue(base({ rights_attested_at: null, rights_holder: null }, "reviewer"));
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   expect(screen.getByText(/Originality & rights are the author's responsibility/)).toBeTruthy();
   expect(screen.queryByLabelText("I attest I hold the rights to my sources")).toBeNull();
 });
@@ -62,7 +62,7 @@ it("shows a save error via Alert when saveRights rejects", async () => {
   mockSaveRights.mockRejectedValueOnce(new Error("network down"));
   (useTrustProject as jest.Mock).mockReturnValue(base({ rights_attested_at: null, rights_holder: null }));
   render(<TrustProjectDetail />);
-  fireEvent.press(await screen.findByLabelText(/Publish:/));
+  fireEvent.press(await screen.findByLabelText(/Share:/));
   fireEvent.press(screen.getByLabelText("I attest I hold the rights to my sources"));
   await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith("Couldn't save", "network down"));
 });
