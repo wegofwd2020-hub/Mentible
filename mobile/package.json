@@ -4,12 +4,13 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
+    "android": "expo run:android",
     "test": "jest",
     "test:coverage": "jest --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test:mermaid-security": "node security/run-mermaid-xss-security.mjs"
+    "test:mermaid-security": "node security/run-mermaid-xss-security.mjs",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "@expo-google-fonts/fraunces": "^0.4.1",
