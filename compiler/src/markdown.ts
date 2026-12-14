@@ -69,6 +69,13 @@ purify.addHook("uponSanitizeAttribute", (node, data) => {
   data.keepAttr = false;
 });
 const BOOK_HTML_RULES = {
+  // KaTeX's MathML output wraps each formula in <semantics> and keeps the TeX
+  // source in <annotation encoding="application/x-tex">. DOMPurify drops both
+  // by default, which leaves the TeX as bare text inside <math> (invalid MathML,
+  // epubcheck RSC-005) and empties the alt text mathRaster.ts reads from the
+  // annotation. <annotation> holds text only; <annotation-xml>, which can carry
+  // HTML, stays forbidden.
+  ADD_TAGS: ["semantics", "annotation"],
   FORBID_TAGS: ["style", "link", "meta", "base", "iframe", "frame", "frameset", "object", "embed", "form"],
   FORBID_ATTR: ["style"],
 };
@@ -169,8 +176,16 @@ export function renderMarkdown(md: string | null | undefined, diagrams: DiagramR
   // markdown-*syntax* cases; a literal "<br>" the model typed slips straight
   // through. EPUB3 content docs are parsed as XML, where a bare <br> is a fatal
   // "mismatched tag" error — so normalise here. Idempotent on already-closed tags.
+  //
+  // DOMPurify returns HTML-serialised markup, which writes every U+00A0 as the
+  // named entity `&nbsp;`. XML only knows amp/lt/gt/quot/apos, so `&nbsp;` in an
+  // EPUB content doc is a fatal "entity not declared" error (epubcheck
+  // RSC-016). It shows up whenever the prose has a no-break space (or types
+  // `&nbsp;`) and in KaTeX MathML for `~`, `\ ` and spaces inside `\text{}`.
+  // Put the character itself back.
   const sanitized = purify
     .sanitize(html, BOOK_HTML_RULES)
+    .replace(/&nbsp;/g, "\u00a0")
     .replace(new RegExp(`${placeholderPrefix}(\\d+)END`, "g"), (_m, i: string) => trustedDiagrams[Number(i)] ?? "");
   return sanitized.replace(
     /(<(?:br|hr|img|input|col|area|base|embed|source|track|wbr|meta|link)\b[^>]*?)\s*\/?>/gi,

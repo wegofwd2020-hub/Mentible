@@ -159,3 +159,23 @@ describe("replaceMathWithImages", () => {
     expect(out).toContain(KATEX_BLOCK); // failed fragment — untouched MathML
   });
 });
+
+// The fixtures above are hand-written KaTeX output. This runs real book
+// markdown through renderMarkdown (and its sanitiser), which must keep KaTeX's
+// <annotation> — it is the only source of the alt text and the epub2 fallback.
+describe("math from real book markdown", () => {
+  const book = bookWithLesson(lessonWithMath("Speed is $v=d/t$ here."));
+
+  it("keeps the LaTeX for the <img> alt text", async () => {
+    const found = collectMathHtml(book);
+    expect(found).toHaveLength(1);
+    const out = replaceMathWithImages(`<p>${found[0]}</p>`, await rasterizeMath(found), "kdp");
+    expect(out).toMatch(/<img class="math math-inline" alt="v=d\/t" src="data:image\/png;base64,/);
+  });
+
+  it("keeps the LaTeX for the epub2 raster-miss fallback", () => {
+    const found = collectMathHtml(book);
+    const out = replaceMathWithImages(`<p>${found[0]}</p>`, new Map(), "epub2");
+    expect(out).toContain('<span class="math math-inline math-fallback">v=d/t</span>');
+  });
+});
