@@ -69,6 +69,26 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
   },
   {
+    id: "app-tour",
+    title: "Replay the app tour",
+    featureKey: "app-tour",
+    keywords: ["tour", "walkthrough", "walk through", "tutorial", "intro", "introduction", "welcome", "replay", "tabs", "menu", "navigate", "guide"],
+    blocks: [
+      {
+        kind: "text",
+        text: "The app tour is a short two-page walkthrough: first your main tabs and what each one is for, then how to get started — either by starting a project or by reading. You can replay it any time, and skipping it is fine.",
+      },
+      {
+        kind: "steps",
+        steps: [
+          "Tap \"Replay the app tour\" below.",
+          "Page through the tabs, then choose \"Start a project\" or \"Just read for now\".",
+        ],
+      },
+      { kind: "action", label: "Replay the app tour", step: "tour" },
+    ],
+  },
+  {
     id: "getting-started-account",
     title: "Create your account & sign in",
     featureKey: "accounts",

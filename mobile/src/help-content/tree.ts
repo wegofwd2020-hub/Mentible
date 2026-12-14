@@ -18,6 +18,7 @@ export const HELP_TREE: HelpTreeNode[] = [
     children: [
       { id: "leaf-home-and-nav", title: "Home & navigation", topicId: "home-and-nav" },
       { id: "leaf-welcome", title: "Welcome & setup steps", topicId: "getting-started" },
+      { id: "leaf-app-tour", title: "Replay the app tour", topicId: "app-tour" },
       { id: "leaf-account", title: "Create your account & sign in", topicId: "getting-started-account" },
       { id: "leaf-provider-keys", title: "Choose a provider & get an API key", topicId: "provider-keys" },
       { id: "leaf-ai-model", title: "Which AI writes your book", topicId: "ai-model" },
