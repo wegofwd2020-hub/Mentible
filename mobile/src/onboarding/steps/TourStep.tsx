@@ -18,7 +18,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const TAB_BLURBS: Record<string, string> = {
   index: "Your home base — what Mentible does, how it works, and where to start.",
   library: "Your finished books — tap a cover to read.",
-  "author-commons": "Browse books other authors have published.",
+  "author-commons": "Browse and read books other authors have shared with Mentible.",
   projects: "Capture your expertise into a project — draft it, get it validated, then publish.",
   reviews: "Review and approve projects you've been invited to validate.",
   settings: "Your themes, API keys and preferences.",
@@ -118,13 +118,13 @@ export function TourStep({ stepIndex, stepCount, onDone, onSkip }: WizardStepPro
             <View style={styles.stepNum}>
               <Text style={styles.stepNumText}>1</Text>
             </View>
-            <Text style={styles.stepText}>Create — capture your expertise into a project and invite a reviewer to validate it.</Text>
+            <Text style={styles.stepText}>Create — capture your expertise in a project, invite a reviewer to validate it, then publish.</Text>
           </View>
           <View style={styles.step}>
             <View style={styles.stepNum}>
               <Text style={styles.stepNumText}>2</Text>
             </View>
-            <Text style={styles.stepText}>Read — your Library already has a book ready to open.</Text>
+            <Text style={styles.stepText}>Read — your Library already has a book ready to open, and Author Commons has books other authors have shared.</Text>
           </View>
         </View>
       </WizardScaffold>
