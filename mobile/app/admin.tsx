@@ -3,8 +3,9 @@ import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { useAuth } from "@/auth/AuthProvider";
 import { useAccount } from "@/hooks/useAccount";
+import { useResponsive } from "@/hooks/useResponsive";
 import { listUsers, type AdminUserRow } from "@/api/adminClient";
-import { PageContainer } from "@/components/PageContainer";
+import { MAX_CONTENT_WIDTH } from "@/constants/layout";
 import { radius, spacing, typography, type Palette } from "@/constants/theme";
 import { useTheme, useThemedStyles } from "@/theme";
 
@@ -21,6 +22,7 @@ export default function AdminScreen() {
   const styles = useThemedStyles(makeStyles);
   const { status, accessToken } = useAuth();
   const { account } = useAccount();
+  const { isTablet } = useResponsive();
   const isAdmin = account?.is_super_admin === true;
 
   const [users, setUsers] = useState<AdminUserRow[]>([]);
@@ -58,105 +60,116 @@ export default function AdminScreen() {
   // Wait for the account (carries is_super_admin); then bounce non-operators.
   if (account && !isAdmin) return <Redirect href="/settings" />;
 
+  const header = (
+    <View style={{ paddingBottom: spacing.md }}>
+      <Text style={styles.title}>Users</Text>
+      <Text style={styles.sub}>
+        {total} registered {total === 1 ? "account" : "accounts"}
+      </Text>
+
+      <Pressable
+        style={styles.linkRow}
+        onPress={() => router.push("/admin/usage")}
+        accessibilityRole="button"
+        accessibilityLabel="View token usage by user"
+      >
+        <Text style={styles.linkText}>Token usage by user</Text>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
+
+      <Pressable
+        style={styles.linkRow}
+        onPress={() => router.push("/admin/feedback")}
+        accessibilityRole="button"
+        accessibilityLabel="View in-app feedback"
+      >
+        <Text style={styles.linkText}>In-app feedback</Text>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
+
+      <Pressable
+        style={styles.linkRow}
+        onPress={() => router.push("/admin/commons-reports")}
+        accessibilityRole="button"
+        accessibilityLabel="View Author Commons reports"
+      >
+        <Text style={styles.linkText}>Author Commons reports</Text>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
+
+      <Pressable
+        style={styles.linkRow}
+        onPress={() => router.push("/admin/welcome")}
+        accessibilityRole="button"
+        accessibilityLabel="Send a welcome email"
+      >
+        <Text style={styles.linkText}>Send welcome email</Text>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
+
+      <Pressable
+        style={styles.linkRow}
+        onPress={() => router.push("/admin/intervention-config")}
+        accessibilityRole="button"
+        accessibilityLabel="Manage intervention config"
+      >
+        <Text style={styles.linkText}>Intervention config</Text>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
+    </View>
+  );
+
+  // The whole page is one scroll container (header + user rows), so the window
+  // scrolls on desktop/web and small screens alike. Header lives in
+  // ListHeaderComponent — not above the list — so it scrolls away with the rows.
+  const emptyState =
+    loading && users.length === 0 ? (
+      <ActivityIndicator color={theme.primary} style={{ marginTop: spacing.xl }} />
+    ) : error ? (
+      <Text style={styles.error}>{error}</Text>
+    ) : (
+      <Text style={styles.meta}>No users yet.</Text>
+    );
+
   return (
-    <PageContainer style={{ flex: 1 }}>
-      <View style={{ paddingBottom: spacing.md }}>
-        <Text style={styles.title}>Users</Text>
-        <Text style={styles.sub}>
-          {total} registered {total === 1 ? "account" : "accounts"}
-        </Text>
-
+    <FlatList
+      style={{ flex: 1 }}
+      contentContainerStyle={[
+        styles.page,
+        isTablet && { maxWidth: MAX_CONTENT_WIDTH, width: "100%", alignSelf: "center" },
+      ]}
+      data={(loading && users.length === 0) || error ? [] : users}
+      keyExtractor={(u) => u.sub}
+      onRefresh={load}
+      refreshing={loading}
+      ListHeaderComponent={header}
+      ListEmptyComponent={emptyState}
+      renderItem={({ item }) => (
         <Pressable
-          style={styles.linkRow}
-          onPress={() => router.push("/admin/usage")}
+          style={styles.row}
+          onPress={() => router.push(`/admin/${encodeURIComponent(item.sub)}`)}
           accessibilityRole="button"
-          accessibilityLabel="View token usage by user"
+          accessibilityLabel={`Manage ${item.email ?? item.sub}`}
         >
-          <Text style={styles.linkText}>Token usage by user</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.email} numberOfLines={1}>
+              {item.email ?? "(no email)"}
+            </Text>
+            <Text style={styles.meta}>
+              joined {formatDate(item.created_at)} · {item.device_count}{" "}
+              {item.device_count === 1 ? "device" : "devices"}
+            </Text>
+          </View>
+          {item.suspended ? <Text style={styles.suspended}>suspended</Text> : null}
           <Text style={styles.chevron}>›</Text>
         </Pressable>
-
-        <Pressable
-          style={styles.linkRow}
-          onPress={() => router.push("/admin/feedback")}
-          accessibilityRole="button"
-          accessibilityLabel="View in-app feedback"
-        >
-          <Text style={styles.linkText}>In-app feedback</Text>
-          <Text style={styles.chevron}>›</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.linkRow}
-          onPress={() => router.push("/admin/commons-reports")}
-          accessibilityRole="button"
-          accessibilityLabel="View Author Commons reports"
-        >
-          <Text style={styles.linkText}>Author Commons reports</Text>
-          <Text style={styles.chevron}>›</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.linkRow}
-          onPress={() => router.push("/admin/welcome")}
-          accessibilityRole="button"
-          accessibilityLabel="Send a welcome email"
-        >
-          <Text style={styles.linkText}>Send welcome email</Text>
-          <Text style={styles.chevron}>›</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.linkRow}
-          onPress={() => router.push("/admin/intervention-config")}
-          accessibilityRole="button"
-          accessibilityLabel="Manage intervention config"
-        >
-          <Text style={styles.linkText}>Intervention config</Text>
-          <Text style={styles.chevron}>›</Text>
-        </Pressable>
-      </View>
-
-      {loading && users.length === 0 ? (
-        <ActivityIndicator color={theme.primary} style={{ marginTop: spacing.xl }} />
-      ) : error ? (
-        <Text style={styles.error}>{error}</Text>
-      ) : (
-        <FlatList
-          style={{ flex: 1 }}
-          data={users}
-          keyExtractor={(u) => u.sub}
-          contentContainerStyle={{ paddingBottom: spacing.xl }}
-          onRefresh={load}
-          refreshing={loading}
-          renderItem={({ item }) => (
-            <Pressable
-              style={styles.row}
-              onPress={() => router.push(`/admin/${encodeURIComponent(item.sub)}`)}
-              accessibilityRole="button"
-              accessibilityLabel={`Manage ${item.email ?? item.sub}`}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={styles.email} numberOfLines={1}>
-                  {item.email ?? "(no email)"}
-                </Text>
-                <Text style={styles.meta}>
-                  joined {formatDate(item.created_at)} · {item.device_count}{" "}
-                  {item.device_count === 1 ? "device" : "devices"}
-                </Text>
-              </View>
-              {item.suspended ? <Text style={styles.suspended}>suspended</Text> : null}
-              <Text style={styles.chevron}>›</Text>
-            </Pressable>
-          )}
-          ListEmptyComponent={<Text style={styles.meta}>No users yet.</Text>}
-        />
       )}
-    </PageContainer>
+    />
   );
 }
 
 const makeStyles = (c: Palette) => ({
+  page: { padding: spacing.md, paddingBottom: spacing.xl },
   title: { color: c.text, fontSize: typography.sizeXxl, fontWeight: "700" as const },
   sub: { color: c.textSecondary, fontSize: typography.sizeSm, marginBottom: spacing.md },
   row: {
